@@ -206,8 +206,20 @@ function setView(viewName) {
   }
 
 function getActiveCodeForRecord() {
+    // 1. 若目前是學童／家長登入階段，優先使用登入時驗證通過的 code
+    if (typeof isStaffOrAdmin === "function" && !isStaffOrAdmin()) {
+      if (state.activeChildCode && String(state.activeChildCode).trim()) {
+        return String(state.activeChildCode).trim().toUpperCase();
+      }
+      const sessionCode = sessionStorage.getItem("ot_active_child_code");
+      if (sessionCode && sessionCode.trim()) {
+        return sessionCode.trim().toUpperCase();
+      }
+    }
+
+    // 2. 治療師／管理員，或尚未設定 activeChildCode 時的預設值
     if (state.accessCode && String(state.accessCode).trim()) {
-      return String(state.accessCode).trim();
+      return String(state.accessCode).trim().toUpperCase();
     }
     return "DEFAULT";
   }
@@ -432,7 +444,7 @@ function childGate() {
 
     html += '<hr style="margin:20px 0;border:0;border-top:1px solid var(--line)">';
     html += '<div style="text-align:left">';
-    html += '<div class="muted" style="margin-bottom:6px"><b>🛠️ 管理員快速入口</b>（目前密碼：' + 1234 + '）</div>';
+    html += '<div class="muted" style="margin-bottom:6px"><b>🛠️ 管理員快速入口</b>（目前密碼：' + adminPwd + '）</div>';
     html += '<div style="display:flex;gap:8px">';
     html += '<input id="adminCodeInput" type="password" placeholder="輸入管理員密碼" style="flex:1;padding:10px 12px;border:2px solid var(--line);border-radius:14px">';
     html += '<button class="btn secondary" type="button" id="adminLoginBtn">Admin 登入</button>';
@@ -442,40 +454,57 @@ function childGate() {
 
     content.innerHTML = html;
 
+    const handleChildLogin = () => {
+      const codeInput = document.getElementById("accessCode");
+      const entered = codeInput ? codeInput.value.trim().toUpperCase() : "";
+      const hint = document.getElementById("accessHint");
+
+      const validIssuedCodes = Array.isArray(state.issuedCodes)
+        ? state.issuedCodes.map(c => String(c).trim().toUpperCase())
+        : [];
+      const isGeneratedCode = entered && validIssuedCodes.includes(entered);
+
+      if (entered && (entered === String(state.accessCode || "").toUpperCase() || isGeneratedCode)) {
+        state.childUnlocked = true;
+        state.activeChildCode = entered;
+        sessionStorage.setItem("ot_active_child_code", entered);
+
+        if (!state.doneByCode || typeof state.doneByCode !== "object") {
+          state.doneByCode = {};
+        }
+        state.done = state.doneByCode[entered] || {};
+
+        saveState();
+        render();
+      } else if (entered && entered === String(state.uberCode || "").toUpperCase()) {
+        state.therapistViewUnlocked = true;
+        state.view = "therapist";
+        saveState();
+        render();
+        notify("👁️ 已使用 Uber Code 進入治療師檢視模式");
+      } else if (entered === adminPwd.toUpperCase()) {
+        state.adminUnlocked = true;
+        state.childUnlocked = true;
+        state.therapistViewUnlocked = true;
+        state.view = "therapist";
+        saveState();
+        render();
+        notify("🔓 已進入最高管理員模式");
+      } else if (hint) {
+        hint.textContent = "Code 不正確，請向治療師或家長確認。";
+        hint.style.color = "#c0365b";
+      }
+    };
+
     const accessBtn = document.getElementById("accessBtn");
     if (accessBtn) {
-      accessBtn.addEventListener("click", () => {
-        const codeInput = document.getElementById("accessCode");
-        const entered = codeInput ? codeInput.value.trim().toUpperCase() : "";
-        const hint = document.getElementById("accessHint");
+      accessBtn.addEventListener("click", handleChildLogin);
+    }
 
-        const validIssuedCodes = Array.isArray(state.issuedCodes)
-          ? state.issuedCodes.map(c => String(c).trim().toUpperCase())
-          : [];
-        const isGeneratedCode = validIssuedCodes.includes(entered);
-
-        if (entered === String(state.accessCode || "").toUpperCase() || isGeneratedCode) {
-          state.childUnlocked = true;
-          saveState();
-          render();
-        } else if (entered === String(state.uberCode || "").toUpperCase()) {
-          state.therapistViewUnlocked = true;
-          state.view = "therapist";
-          saveState();
-          render();
-          notify("👁️ 已使用 Uber Code 進入治療師檢視模式");
-        } else if (entered === "1234".toUpperCase()) {
-          state.adminUnlocked = true;
-          state.childUnlocked = true;
-          state.therapistViewUnlocked = true;
-          state.view = "therapist";
-          saveState();
-          render();
-          notify("🔓 已進入最高管理員模式");
-        } else if (hint) {
-          hint.textContent = "Code 不正確，請向治療師或家長確認。";
-          hint.style.color = "#c0365b";
-        }
+    const codeInputEl = document.getElementById("accessCode");
+    if (codeInputEl) {
+      codeInputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") handleChildLogin();
       });
     }
 
@@ -499,7 +528,6 @@ function childGate() {
       });
     }
   }
-
 function childHome() {
     syncTabsBar();
 
@@ -2889,11 +2917,56 @@ function therapist() {
         saveState();
         notify("✅ 治療方案已更新！");
       });
+      const parentNotesList = Array.isArray(state.parentNotes) ? state.parentNotes : [];
+    html += '<div class="note" style="margin-top:18px">';
+    html += '  <b>💬 家長留言／觀察紀錄（共 ' + parentNotesList.length + ' 則）</b>';
+    if (parentNotesList.length === 0) {
+      html += '  <p class="muted" style="margin-top:8px">目前尚無家長留言。</p>';
+    } else {
+      html += '  <div style="margin-top:10px;max-height:220px;overflow:auto">';
+      parentNotesList.forEach(n => {
+        const nCode = n.code || "未標記";
+        const nName = n.studentName
+          || (typeof getStudentNameForCode === "function" ? getStudentNameForCode(nCode) : "未命名學童");
+        html += '    <div style="padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:8px">';
+        html += '      <div class="row" style="justify-content:space-between">';
+        html += '        <span class="pill">👤 ' + nName + '（' + nCode + '）</span>';
+        html += '        <span class="muted">' + (n.date || "") + '</span>';
+        html += '      </div>';
+        html += '      <div style="margin-top:6px">' + (n.text || "") + '</div>';
+        html += '    </div>';
+      });
+      html += '  </div>';
+    }
+    html += '</div>';
     }
   }
-  function parent() {
+ function parent() {
+    if (!Array.isArray(state.parentNotes)) {
+      state.parentNotes = [];
+    }
+
+    const isStaff = typeof isStaffOrAdmin === "function" && isStaffOrAdmin();
+    const activeCode = typeof getActiveCodeForRecord === "function"
+      ? getActiveCodeForRecord()
+      : (state.accessCode || "DEFAULT");
+    const currentCode = String(activeCode || "").trim().toUpperCase();
+    const studentName = typeof getStudentNameForCode === "function"
+      ? getStudentNameForCode(currentCode)
+      : ((state.student && state.student.name) || "未命名學童");
+
+    const visibleNotes = isStaff
+      ? state.parentNotes
+      : state.parentNotes.filter(n => {
+          if (!n || !n.code) return false;
+          return String(n.code).trim().toUpperCase() === currentCode;
+        });
+
     let html = '<div class="panel">';
-    html += '<h2>🏡 家長專區 — 居家訓練指導</h2>';
+    html += '<div class="row" style="align-items:center;justify-content:space-between">';
+    html += '  <h2 style="margin:0">🏡 家長專區 — 居家訓練指導</h2>';
+    html += '  <span class="pill">👤 ' + studentName + '（' + currentCode + '）</span>';
+    html += '</div>';
     html += '<p class="muted">檢視治療師建議的居家日常訓練項目，並可留言給治療師。</p>';
 
     html += '<div class="cards" style="margin-top:16px">';
@@ -2910,13 +2983,34 @@ function therapist() {
 
     html += '<div style="margin-top:20px">';
     html += '<h3>📝 家長留言／觀察紀錄</h3>';
+    html += '<div class="row" style="margin-bottom:8px;gap:8px;align-items:center">';
+    html += '  <span class="muted">留言身分：</span>';
+    html += '  <select id="parentRoleSelect" style="padding:6px 10px;border:1px solid var(--line);border-radius:10px">';
+    html += '    <option value="家長">家長</option>';
+    html += '    <option value="爸爸">爸爸</option>';
+    html += '    <option value="媽媽">媽媽</option>';
+    html += '    <option value="照顧者">照顧者</option>';
+    html += '  </select>';
+    html += '  <span class="pill">學童：' + studentName + '（' + currentCode + '）</span>';
+    html += '</div>';
     html += '<textarea id="parentNoteInput" style="width:100%;height:80px;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px" placeholder="寫下小朋友在家訓練時的情況或疑問..."></textarea>';
     html += '<button class="btn" type="button" id="saveParentNote">提交留言</button>';
 
-    if (state.parentNotes.length > 0) {
+    if (visibleNotes.length > 0) {
       html += '<div style="margin-top:16px">';
-      state.parentNotes.forEach(n => {
-        html += '<div class="note" style="margin-bottom:8px"><div class="muted">' + n.date + '</div><div>' + n.text + '</div></div>';
+      visibleNotes.forEach(n => {
+        const nCode = String(n.code || currentCode).trim().toUpperCase();
+        const nName = n.studentName
+          || (typeof getStudentNameForCode === "function" ? getStudentNameForCode(nCode) : studentName);
+        const senderRole = n.senderRole || "家長";
+
+        html += '<div class="note" style="margin-bottom:8px">';
+        html += '  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">';
+        html += '    <span class="pill">👤 ' + nName + '（' + nCode + '）— ' + senderRole + '</span>';
+        html += '    <span class="muted" style="font-size:12px">🕒 ' + (n.date || "") + '</span>';
+        html += '  </div>';
+        html += '  <div style="white-space:pre-wrap">' + (n.text || "") + '</div>';
+        html += '</div>';
       });
       html += '</div>';
     }
@@ -2934,9 +3028,18 @@ function therapist() {
     if (saveNoteBtn) {
       saveNoteBtn.addEventListener("click", () => {
         const inputEl = document.getElementById("parentNoteInput");
+        const roleEl = document.getElementById("parentRoleSelect");
         const val = inputEl ? inputEl.value.trim() : "";
+        const roleVal = roleEl ? roleEl.value : "家長";
+
         if (val) {
-          state.parentNotes.unshift({ date: new Date().toLocaleDateString("zh-HK"), text: val });
+          state.parentNotes.unshift({
+            date: new Date().toLocaleString("zh-HK", { hour12: false }),
+            code: currentCode,
+            studentName: studentName,
+            senderRole: roleVal,
+            text: val
+          });
           saveState();
           notify("✅ 留言已提交！");
           parent();
@@ -2944,7 +3047,6 @@ function therapist() {
       });
     }
   }
-
   function adminConsoleHtml() {
     if (!state.adminUnlocked) return "";
     return (
