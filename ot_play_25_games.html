@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#FF7A00">
+<title>童心動 OT Play • 25 Games</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <div class="logo">🧩</div>
+      <div>
+        <div class="badge">Paediatric OT Home Training</div>
+        <h1 style="margin:6px 0; color: var(--ink);">童心動 OT Play</h1>
+        <div class="muted">25 Games • Goal-based Home Programme • K1 / K2 / K3</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs" id="mainTabs">
+    <button class="tab active" type="button" data-view="child">小朋友遊戲</button>
+    <button class="tab" type="button" data-view="therapist">治療師專區</button>
+    <button class="tab" type="button" data-view="parent">家長專區</button>
+    <button class="tab" type="button" data-view="records">訓練紀錄</button>
+    <button class="btn secondary" type="button" id="logoutBtn" style="margin-left:auto">登出 / 登入頁</button>
+  </div>
+
+  <div id="content"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
