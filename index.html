@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#FF7A00">
-<title>童心動 OT Play • 25 Games</title>
+<title>童心動 OT Play • 25 Games + 14 Home</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,25 +15,26 @@
       <div class="logo">🧩</div>
       <div>
         <div class="badge">Paediatric OT Home Training</div>
-        <h1 style="margin:6px 0; color: var(--ink);">童心動 OT Play</h1>
-        <div class="muted">25 Games • Goal-based Home Programme • K1 / K2 / K3</div>
+        <h1>童心動 OT Play</h1>
+        <div class="muted">25 款遊戲 + 14 款家居活動 • Goal-based Home Programme • K1 / K2 / K3</div>
       </div>
     </div>
   </header>
 
-  <div class="tabs" id="mainTabs">
+  <nav class="tabs" id="mainTabs" aria-label="主選單">
     <button class="tab active" type="button" data-view="child">小朋友遊戲</button>
     <button class="tab" type="button" data-view="therapist">治療師專區</button>
     <button class="tab" type="button" data-view="parent">家長專區</button>
     <button class="tab" type="button" data-view="records">訓練紀錄</button>
     <button class="btn secondary" type="button" id="logoutBtn" style="margin-left:auto">登出 / 登入頁</button>
-  </div>
+  </nav>
 
-  <div id="content"></div>
+  <main id="content"></main>
 </div>
 
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<noscript>請開啟 JavaScript 以使用本程式。</noscript>
 <script src="app.js" defer></script>
 </body>
 </html>
