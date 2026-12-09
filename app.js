@@ -1,3202 +1,1449 @@
 (function () {
-  "use strict";
+"use strict";
 
-  const content = document.getElementById("content");
-  const toast = document.getElementById("toast");
-
-  const GOALS = [
-    ["Visual Tracking", "視覺跟隨", "訓練眼睛跟隨移動目標"],
-    ["Saccadic Eye Movement", "眼球快速跳動", "訓練眼睛快速在不同目標間移動"],
-    ["Visual Scanning", "視覺掃視", "訓練有系統地尋找目標"],
-    ["Visual Discrimination", "視覺辨識", "訓練辨別圖形差異"],
-    ["Figure-Ground", "圖底辨識", "訓練在複雜背景中找出目標"],
-    ["Visual Perception", "視覺知覺", "訓練空間關係與視覺記憶"],
-    ["Eye-Hand Coordination", "手眼協調", "訓練眼睛引導手部操作"],
-    ["Finger Isolation", "手指獨立", "訓練單一手指獨立控制"],
-    ["Finger Dexterity", "手指靈巧", "訓練手指靈活與精細動作"],
-    ["Fine Motor Control", "精細動作控制", "訓練手指精準控制"],
-    ["Bilateral Coordination", "雙側協調", "訓練左右配合與序列"],
-    ["Motor Planning / Praxis", "動作計劃", "訓練多步驟動作排序"],
-    ["Attention", "注意力", "訓練專注完成任務"],
-    ["Sustained Attention", "持續注意力", "訓練持續投入活動"],
-    ["Inhibitory Control", "抑制控制", "訓練控制衝動反應"],
-    ["Working Memory", "工作記憶", "訓練短暫記憶與重現"],
-    ["Cognitive Flexibility", "認知彈性", "訓練按規則轉換而變通"],
-    ["Pencil Control", "控筆能力", "訓練線條控制與視覺動作"],
-    ["Chinese Handwriting", "中文書寫", "訓練中文字結構與書寫"],
-    ["English Handwriting", "英文書寫", "訓練英文字母及單字書寫"],
-    ["Trunk Control", "軀幹控制", "訓練坐姿穩定、重心轉移及平衡"],
-    ["Upper Limb Control & Grasp", "上肢控制及抓握", "訓練肩肘控制、抓握及放手"],
-    ["Sensory / Sensorimotor", "感覺／感覺動作", "以安全的感覺動作遊戲調節及組織身体"],
-    ["Finger Strength", "手指力量", "訓練捏握、擠壓及手內肌力量"],
-    ["Pre-writing Skills", "前書寫能力", "訓練描線、迷宮、圖形及控筆準備"],
-    ["Self-care", "自理能力", "把精細動作及雙側協調應用於日常生活"]
-  ];
-
-  const ACTIVITIES = [
-    ["g01", "火箭追蹤", "Visual Tracking", "🚀", "跟隨移動火箭，看到後點擊。", "tracking", ["K1", "K2", "K3"]],
-    ["g02", "森林兔兔", "Saccadic Eye Movement", "🐰", "由左至右找出指定兔兔。", "saccadic", ["K1", "K2", "K3"]],
-    ["g03", "星星排排站", "Visual Scanning", "⭐", "由左至右找出所有星星。", "scanning", ["K1", "K2", "K3"]],
-    ["g04", "一樣嗎？", "Visual Discrimination", "🔷", "找出完全相同的圖案。", "match", ["K1", "K2", "K3"]],
-    ["g05", "找找藏起來", "Figure-Ground", "🔎", "在畫面中找出目標。", "figure", ["K2", "K3"]],
-    ["g06", "形狀拼拼樂", "Visual Perception", "🧩", "把圖形放回正確位置。", "perception", ["K1", "K2", "K3"]],
-    ["g07", "接住星星", "Eye-Hand Coordination", "⭐", "點擊移動中的星星。", "catch", ["K1", "K2", "K3"]],
-    ["g08", "彩色大合照", "Eye-Hand Coordination (Rhythm)", "🌈", "看準時機按下對應顏色按鈕。", "rhythm", ["K1", "K2", "K3"]],
-    ["g09", "點點果園", "Finger Isolation", "🍎", "用一隻手指點擊指定食物。", "finger", ["K1", "K2", "K3"]],
-    ["g10", "小珠找家", "Finger Dexterity", "🟣", "把小珠依序放進指定位置。", "dexterity", ["K2", "K3"]],
-    ["g11", "偵探找不同", "Visual Discrimination", "🕵️", "找出兩張相似圖片中的不同。", "difference", ["K1", "K2", "K3"]],
-    ["g12", "機器人按鈕", "Working Memory / Sequence", "🤖", "依照提示逐個按鈕。", "sequence", ["K1", "K2", "K3"]],
-    ["g13", "左右小路", "Bilateral Coordination", "↔️", "按照左右交替順序完成。", "bilateral", ["K1", "K2", "K3"]],
-    ["g14", "機器人組裝", "Motor Planning / Praxis", "🤖", "按照步驟組裝機器人。", "planning", ["K1", "K2", "K3"]],
-    ["g15", "迷宮小探險", "Motor Planning / Praxis", "🗺️", "選擇路線到達終點。", "maze", ["K2", "K3"]],
-    ["g16", "找對才按", "Attention", "🎯", "專心找出指定的動物。", "attention", ["K1", "K2", "K3"]],
-    ["g17", "長時間小任務", "Sustained Attention", "⏱️", "完成連續小任務。", "sustain", ["K1", "K2", "K3"]],
-    ["g18", "紅綠燈", "Inhibitory Control", "🚦", "綠燈按，紅燈停。", "inhibit", ["K1", "K2", "K3"]],
-    ["g19", "記憶燈號", "Working Memory", "💡", "記住圖案並配對。", "memory", ["K1", "K2", "K3"]],
-    ["g20", "規則變變變", "Cognitive Flexibility", "🔄", "規則改變後跟著改。", "flex", ["K2", "K3"]],
-    ["g21", "開車走馬路", "Pencil Control", "🏎️", "沿著道路畫到終點。", "trace", ["K1", "K2", "K3"]],
-    ["g22", "中文字體小屋", "Chinese Handwriting", "中", "跟著提示完成中文字。", "chinese", ["K1", "K2", "K3"]],
-    ["g23", "English Letter Road", "English Handwriting", "ABC", "沿路寫英文字母。", "english", ["K1", "K2", "K3"]],
-    ["g24", "海底找寶物", "Visual Scanning + Figure-Ground", "🐠", "找出指定海洋生物。", "ocean", ["K1", "K2", "K3"]],
-    ["g25", "恐龍配對記憶", "Visual Perception + Working Memory", "🦕", "記住圖案位置並配對。", "dino", ["K1", "K2", "K3"]]
-  ];
-
-  const HOME_ACTIVITIES = [
-    ["h01", "搖船冒險", "Trunk Control", "⛵", "跟手機節奏前後左右搖動。", "physical", ["K1", "K2", "K3"], ["坐在地墊上，家長播放節奏動畫。", "跟著『前、後、左、右』指示慢慢搖動。"]],
-    ["h02", "單腳英雄", "Trunk Control", "🦸", "在安全位置練習單腳平衡。", "physical", ["K1", "K2", "K3"], ["家長在旁保護，孩子站在穩固平面。", "看倒數，維持單腳站立。"]],
-    ["h03", "投球入桶", "Upper Limb Control & Grasp", "🏀", "瞄準、投擲及放手。", "physical", ["K1", "K2", "K3"], ["把桶放在孩子前方，選軟球。", "看目標後投球入桶。"]],
-    ["h04", "杯塔挑戰", "Upper Limb Control & Grasp", "🥤", "疊杯並控制手部動作。", "physical", ["K1", "K2", "K3"], ["準備6至10個不易破的膠杯。", "一手穩住、另一手疊杯。"]],
-    ["h05", "光影追逐", "Sensory / Sensorimotor", "✨", "追視並拍打牆上的光影。", "physical", ["K1", "K2", "K3"], ["家長用手電筒照向安全、空白的牆面。", "孩子用手拍到光點；避免直射眼睛。"]],
-    ["h06", "尋寶遊戲", "Sensory / Sensorimotor", "🔍", "在米／豆袋中找指定玩具。", "physical", ["K1", "K2", "K3"], ["使用大件、安全物品；小物及米豆需成人全程看顧。", "看手機目標圖，找出同一件物品。"]],
-    ["h07", "衣夾挑戰", "Finger Strength", "📌", "以拇指及食指夾起衣夾。", "physical", ["K1", "K2", "K3"], ["把衣夾夾在紙盒邊緣。", "每次夾一個，完成後數數。"]],
-    ["h08", "撕紙螺旋", "Finger Strength", "🌀", "沿著線路撕紙，訓練雙手配合。", "physical", ["K1", "K2", "K3"], ["在紙上畫粗線螺旋。", "一手穩紙，一手以拇食指慢慢撕。"]],
-    ["h09", "手指舞蹈", "Finger Isolation", "🕺", "按節奏做指定手指動作。", "physical", ["K1", "K2", "K3"], ["手機播放慢節奏。", "跟著畫面伸出指定手指。"]],
-    ["h10", "雙手拍氣球", "Bilateral Coordination", "🎈", "兩手交替拍氣球。", "physical", ["K1", "K2", "K3"], ["使用輕氣球，清空周圍障礙。", "左右手輪流拍，盡量不讓氣球落地。"]],
-    ["h11", "小蟹運送", "Bilateral Coordination", "🦀", "雙手協調搬運物件。", "physical", ["K1", "K2", "K3"], ["準備小籃子及不易破物件。", "以雙手拿籃子，橫向走到終點。"]],
-    ["h12", "迷宮挑戰", "Pre-writing Skills", "✏️", "以手指或筆沿路徑前往出口。", "physical", ["K1", "K2", "K3"], ["可先在手機描線，再轉用紙筆。", "從起點慢慢走到出口。"]],
-    ["h13", "圖形拼畫", "Pre-writing Skills", "🔺", "補上缺失圖形。", "physical", ["K1", "K2", "K3"], ["家長準備半完成的圖形紙。", "看清線條後補畫。"]],
-    ["h14", "自理小幫手", "Self-care", "👕", "練習拉鍊、扣鈕或穿脫的一小步。", "physical", ["K1", "K2", "K3"], ["只選一個孩子目前可挑戰的自理步驟。", "家長先示範，再由孩子完成。"]]
-  ];
-
-  HOME_ACTIVITIES.forEach(a => ACTIVITIES.push(a));
-
-  const STORAGE_KEY = "ot_play_state_v1";
-
-  const defaultState = {
-    view: "child",
-    student: { name: "小宇", level: "K3", theme: "Cars" },
-    done: {},
-    goalIds: [1, 2, 3],
-    weekActivities: ["g02", "g08", "g16"],
-    activityLevels: { g02: "Level 1", g08: "Level 1", g16: "Level 1" },
-    accessCode: "OT-4826",
-    uberCode: "UBER-OT-999",
-    adminCode: "1234",
-    issuedCodes: ["OT-4826"],
-    childUnlocked: false,
-    therapistViewUnlocked: false,
-    adminUnlocked: false,
-    records: [],
-    parentNotes: []
-  };
-
-  function cloneDefaultState() {
-    return JSON.parse(JSON.stringify(defaultState));
-  }
-
-  function shuffleArray(arr) {
-    const copy = arr.slice();
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
-  }
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return cloneDefaultState();
-      const parsed = JSON.parse(raw);
-      const base = cloneDefaultState();
-      return {
-        ...base,
-        ...parsed,
-        student: { ...base.student, ...(parsed.student || {}) },
-        done: parsed.done && typeof parsed.done === "object" ? parsed.done : {},
-        goalIds: Array.isArray(parsed.goalIds) ? parsed.goalIds : [...base.goalIds],
-        weekActivities: Array.isArray(parsed.weekActivities) ? parsed.weekActivities : [...base.weekActivities],
-        activityLevels: { ...base.activityLevels, ...(parsed.activityLevels || {}) },
-        issuedCodes: Array.isArray(parsed.issuedCodes) ? parsed.issuedCodes : [...base.issuedCodes],
-        records: Array.isArray(parsed.records) ? parsed.records : [],
-        parentNotes: Array.isArray(parsed.parentNotes) ? parsed.parentNotes : []
-      };
-    } catch (e) {
-      return cloneDefaultState();
-    }
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      // 忽略儲存空間限制錯誤
-    }
-  }
-
-  const state = loadState();
-  let gameCleanup = null;
-
-  function notify(text) {
-    toast.textContent = text;
-    toast.style.display = "block";
-    clearTimeout(notify.timer);
-    notify.timer = setTimeout(() => {
-      toast.style.display = "none";
-    }, 1800);
-  }
-
-  function isStaffOrAdmin() {
-  return Boolean(state.adminUnlocked || state.therapistViewUnlocked);
+/* ========== 基本工具 ========== */
+const $ = id => document.getElementById(id);
+const content = $("content");
+const toastEl = $("toast");
+const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const between = (a, b) => a + Math.random() * (b - a);
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
 }
-
-function syncTabsBar() {
-  const isLoggedIn = Boolean(
-    state.childUnlocked || state.therapistViewUnlocked || state.adminUnlocked
-  );
-  const tabsEl = document.getElementById("mainTabs") || document.querySelector(".tabs");
-  if (tabsEl) {
-    tabsEl.style.display = isLoggedIn ? "flex" : "none";
-  }
-
-  // 只有 Admin 或治療師碼登入時，才顯示「治療師專區」分頁
-  const therapistTab = document.querySelector('.tab[data-view="therapist"]');
-  if (therapistTab) {
-    therapistTab.style.display = isStaffOrAdmin() ? "inline-flex" : "none";
-  }
-
-  const logoutBtn = document.getElementById("logoutBtn");
-  if (logoutBtn) {
-    logoutBtn.style.display = isLoggedIn ? "inline-flex" : "none";
-  }
+function sample(arr, n) { return shuffle(arr).slice(0, n); }
+function btn(text, cls) {
+  const b = document.createElement("button");
+  b.type = "button";
+  if (cls) b.className = cls;
+  b.textContent = text;
+  return b;
 }
+function flash(el) { el.classList.add("wrong"); setTimeout(() => el.classList.remove("wrong"), 300); }
+let toastTimer = null;
+function notify(t) {
+  toastEl.textContent = t;
+  toastEl.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 1800);
+}
+function rules(title, list) {
+  let o = '<div class="rules"><div class="rules-title">📌 ' + esc(title) + ' 玩法說明</div>';
+  list.forEach((t, i) => { o += '<div class="rule"><div class="rnum">' + (i + 1) + '</div><div>' + esc(t) + '</div></div>'; });
+  return o + '</div>';
+}
+const LEVEL_NAMES = ["Level 1", "Level 2", "Level 3"];
+const parseLevel = s => Math.min(3, Math.max(1, parseInt(String(s || "").replace(/\D/g, ""), 10) || 1));
 
-function setView(viewName) {
-  // 防止一般 OT-code 登入者進入治療師專區
-  if (viewName === "therapist" && !isStaffOrAdmin()) {
-    notify("🔒 此專區僅限治療師或管理員進入");
-    viewName = "child";
-  }
+/* ========== 資料 ========== */
+const GOALS = [
+  ["Visual Tracking", "視覺跟隨", "訓練眼睛跟隨移動目標"],
+  ["Saccadic Eye Movement", "眼球快速跳動", "訓練眼睛快速在不同目標間移動"],
+  ["Visual Scanning", "視覺掃視", "訓練有系統地尋找目標"],
+  ["Visual Discrimination", "視覺辨識", "訓練辨別圖形差異"],
+  ["Figure-Ground", "圖底辨識", "訓練在複雜背景中找出目標"],
+  ["Visual Perception", "視覺知覺", "訓練空間關係與視覺記憶"],
+  ["Eye-Hand Coordination", "手眼協調", "訓練眼睛引導手部操作"],
+  ["Finger Isolation", "手指獨立", "訓練單一手指獨立控制"],
+  ["Finger Dexterity", "手指靈巧", "訓練手指靈活與精細動作"],
+  ["Fine Motor Control", "精細動作控制", "訓練手指精準控制"],
+  ["Bilateral Coordination", "雙側協調", "訓練左右配合與序列"],
+  ["Motor Planning / Praxis", "動作計劃", "訓練多步驟動作排序"],
+  ["Attention", "注意力", "訓練專注完成任務"],
+  ["Sustained Attention", "持續注意力", "訓練持續投入活動"],
+  ["Inhibitory Control", "抑制控制", "訓練控制衝動反應"],
+  ["Working Memory", "工作記憶", "訓練短暫記憶與重現"],
+  ["Cognitive Flexibility", "認知彈性", "訓練按規則轉換而變通"],
+  ["Pencil Control", "控筆能力", "訓練線條控制與視覺動作"],
+  ["Chinese Handwriting", "中文書寫", "訓練中文字結構與書寫"],
+  ["English Handwriting", "英文書寫", "訓練英文字母及單字書寫"],
+  ["Trunk Control", "軀幹控制", "訓練坐姿穩定、重心轉移及平衡"],
+  ["Upper Limb Control & Grasp", "上肢控制及抓握", "訓練肩肘控制、抓握及放手"],
+  ["Sensory / Sensorimotor", "感覺／感覺動作", "以安全的感覺動作遊戲調節及組織身體"],
+  ["Finger Strength", "手指力量", "訓練捏握、擠壓及手內肌力量"],
+  ["Pre-writing Skills", "前書寫能力", "訓練描線、迷宮、圖形及控筆準備"],
+  ["Self-care", "自理能力", "把精細動作及雙側協調應用於日常生活"]
+];
+const A3 = ["K1", "K2", "K3"], A23 = ["K2", "K3"];
+const RAW = [
+  ["g01", "火箭追蹤", "Visual Tracking", "🚀", "跟隨移動火箭，看到後點擊。", "tracking", A3],
+  ["g02", "森林兔兔", "Saccadic Eye Movement", "🐰", "由左至右找出指定兔兔。", "saccadic", A3],
+  ["g03", "星星排排站", "Visual Scanning", "⭐", "由左至右找出所有星星。", "scanning", A3],
+  ["g04", "一樣嗎？", "Visual Discrimination", "🔷", "找出完全相同的圖案。", "match", A3],
+  ["g05", "找找藏起來", "Figure-Ground", "🔎", "在畫面中找出目標。", "figure", A23],
+  ["g06", "形狀拼拼樂", "Visual Perception", "🧩", "把圖形放回正確位置。", "perception", A3],
+  ["g07", "接住星星", "Eye-Hand Coordination", "⭐", "點擊移動中的星星。", "catch", A3],
+  ["g08", "彩色大合照", "Eye-Hand Coordination (Rhythm)", "🌈", "看準時機按下對應顏色按鈕。", "rhythm", A3],
+  ["g09", "點點果園", "Finger Isolation", "🍎", "用一隻手指點擊指定食物。", "finger", A3],
+  ["g10", "小珠找家", "Finger Dexterity", "🟣", "把小珠依序放進指定位置。", "dexterity", A23],
+  ["g11", "偵探找不同", "Visual Discrimination", "🕵️", "找出兩張相似圖片中的不同。", "difference", A3],
+  ["g12", "機器人按鈕", "Working Memory / Sequence", "🤖", "依照提示逐個按鈕。", "sequence", A3],
+  ["g13", "左右小路", "Bilateral Coordination", "↔️", "按照左右交替順序完成。", "bilateral", A3],
+  ["g14", "機器人組裝", "Motor Planning / Praxis", "🤖", "按照步驟組裝機器人。", "planning", A3],
+  ["g15", "迷宮小探險", "Motor Planning / Praxis", "🗺️", "選擇路線到達終點。", "maze", A23],
+  ["g16", "找對才按", "Attention", "🎯", "專心找出指定的動物。", "attention", A3],
+  ["g17", "長時間小任務", "Sustained Attention", "⏱️", "完成連續小任務。", "sustain", A3],
+  ["g18", "紅綠燈", "Inhibitory Control", "🚦", "綠燈按，紅燈停。", "inhibit", A3],
+  ["g19", "記憶燈號", "Working Memory", "💡", "記住圖案並配對。", "memory", A3],
+  ["g20", "規則變變變", "Cognitive Flexibility", "🔄", "規則改變後跟著改。", "flex", A23],
+  ["g21", "開車走馬路", "Pencil Control", "🏎️", "沿著道路畫到終點。", "trace", A3],
+  ["g22", "中文字體小屋", "Chinese Handwriting", "中", "跟著提示完成中文字。", "chinese", A3],
+  ["g23", "English Letter Road", "English Handwriting", "ABC", "沿路寫英文字母。", "english", A3],
+  ["g24", "海底找寶物", "Visual Scanning + Figure-Ground", "🐠", "找出指定海洋生物。", "ocean", A3],
+  ["g25", "恐龍配對記憶", "Visual Perception + Working Memory", "🦕", "記住圖案位置並配對。", "dino", A3]
+];
+const HOME = [
+  ["h01", "搖船冒險", "Trunk Control", "⛵", "跟手機節奏前後左右搖動。", "physical", A3, ["坐在地墊上，家長播放節奏動畫。", "跟著『前、後、左、右』指示慢慢搖動。"]],
+  ["h02", "單腳英雄", "Trunk Control", "🦸", "在安全位置練習單腳平衡。", "physical", A3, ["家長在旁保護，孩子站在穩固平面。", "看倒數，維持單腳站立。"]],
+  ["h03", "投球入桶", "Upper Limb Control & Grasp", "🏀", "瞄準、投擲及放手。", "physical", A3, ["把桶放在孩子前方，選軟球。", "看目標後投球入桶。"]],
+  ["h04", "杯塔挑戰", "Upper Limb Control & Grasp", "🥤", "疊杯並控制手部動作。", "physical", A3, ["準備6至10個不易破的膠杯。", "一手穩住、另一手疊杯。"]],
+  ["h05", "光影追逐", "Sensory / Sensorimotor", "✨", "追視並拍打牆上的光影。", "physical", A3, ["家長用手電筒照向安全、空白的牆面。", "孩子用手拍到光點；避免直射眼睛。"]],
+  ["h06", "尋寶遊戲", "Sensory / Sensorimotor", "🔍", "在米／豆袋中找指定玩具。", "physical", A3, ["使用大件、安全物品；小物及米豆需成人全程看顧。", "看手機目標圖，找出同一件物品。"]],
+  ["h07", "衣夾挑戰", "Finger Strength", "📌", "以拇指及食指夾起衣夾。", "physical", A3, ["把衣夾夾在紙盒邊緣。", "每次夾一個，完成後數數。"]],
+  ["h08", "撕紙螺旋", "Finger Strength", "🌀", "沿著線路撕紙，訓練雙手配合。", "physical", A3, ["在紙上畫粗線螺旋。", "一手穩紙，一手以拇食指慢慢撕。"]],
+  ["h09", "手指舞蹈", "Finger Isolation", "🕺", "按節奏做指定手指動作。", "physical", A3, ["手機播放慢節奏。", "跟著畫面伸出指定手指。"]],
+  ["h10", "雙手拍氣球", "Bilateral Coordination", "🎈", "兩手交替拍氣球。", "physical", A3, ["使用輕氣球，清空周圍障礙。", "左右手輪流拍，盡量不讓氣球落地。"]],
+  ["h11", "小蟹運送", "Bilateral Coordination", "🦀", "雙手協調搬運物件。", "physical", A3, ["準備小籃子及不易破物件。", "以雙手拿籃子，橫向走到終點。"]],
+  ["h12", "迷宮挑戰", "Pre-writing Skills", "✏️", "以手指或筆沿路徑前往出口。", "maze", A3, ["可先在手機描線，再轉用紙筆。", "從起點慢慢走到出口。"]],
+  ["h13", "圖形拼畫", "Pre-writing Skills", "🔺", "補上缺失圖形。", "perception", A3, ["家長準備半完成的圖形紙。", "看清線條後補畫。"]],
+  ["h14", "自理小幫手", "Self-care", "👕", "練習拉鍊、扣鈕或穿脫的一小步。", "physical", A3, ["只選一個孩子目前可挑戰的自理步驟。", "家長先示範，再由孩子完成。"]]
+];
+const ACTS = RAW.concat(HOME).map(a => ({ id: a[0], name: a[1], goal: a[2], icon: a[3], desc: a[4], mode: a[5], levels: a[6], steps: a[7] || [] }));
+const ACT = id => ACTS.find(a => a.id === id);
 
-  state.view = viewName;
-  document.querySelectorAll(".tab").forEach(tab => {
-    tab.classList.toggle("active", tab.dataset.view === viewName);
+/* ========== 狀態（v2，會自動由 v1 轉換） ========== */
+const KEY = "ot_play_state_v2", OLD_KEY = "ot_play_state_v1";
+function newStudent(name, level, week) {
+  return { name: name || "未命名學童", level: level || "K1", goals: [1, 2, 3], week: week || [], levels: {}, done: {} };
+}
+function defState() {
+  return { v: 2, adminCode: "1234", uberCode: "UBER-OT-999",
+    students: { "OT-4826": newStudent("小宇", "K3", ["g02", "g08", "g16"]) }, records: [], notes: [] };
+}
+function migrate(o) {
+  const s = defState();
+  s.students = {};
+  const codes = new Set([].concat(o.issuedCodes || [], [o.accessCode]).filter(Boolean).map(c => String(c).trim().toUpperCase()));
+  codes.forEach(c => {
+    const dir = o.codeDirectory && o.codeDirectory[c];
+    const isMain = c === String(o.accessCode || "").toUpperCase();
+    const st = newStudent((dir && dir.name) || (isMain && o.student && o.student.name) || "未命名學童", (o.student && o.student.level) || "K1");
+    st.goals = Array.isArray(o.goalIds) ? o.goalIds.slice() : [1, 2, 3];
+    st.week = Array.isArray(o.weekActivities) ? o.weekActivities.slice() : [];
+    st.levels = Object.assign({}, o.activityLevels);
+    st.done = Object.assign({}, (o.doneByCode || {})[c]);
+    s.students[c] = st;
   });
-  saveState();
-  render();
+  if (!Object.keys(s.students).length) s.students = defState().students;
+  s.records = Array.isArray(o.records) ? o.records : [];
+  s.notes = Array.isArray(o.parentNotes) ? o.parentNotes : [];
+  if (o.adminCode) s.adminCode = String(o.adminCode);
+  if (o.uberCode) s.uberCode = String(o.uberCode);
+  return s;
+}
+function validState(o) {
+  return o && typeof o === "object" && o.students && typeof o.students === "object" && Object.keys(o.students).length && Array.isArray(o.records) && Array.isArray(o.notes);
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const p = JSON.parse(raw); if (validState(p)) return Object.assign(defState(), p); }
+    const old = localStorage.getItem(OLD_KEY);
+    if (old) return migrate(JSON.parse(old));
+  } catch (e) { /* 使用預設 */ }
+  return defState();
+}
+const S = load();
+let view = "child";
+let recFilter = "*";
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { notify("⚠️ 儲存失敗（瀏覽器空間不足？）"); } }
+
+/* ========== 登入（只存在 sessionStorage，關閉分頁即登出） ========== */
+const ss = {
+  get: k => { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } },
+  set: (k, v) => { try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) { /* ignore */ } }
+};
+const role = () => ss.get("ot_role");
+const isAdmin = () => role() === "admin";
+const isStaff = () => role() === "admin" || role() === "therapist";
+function curCode() {
+  const c = ss.get("ot_code");
+  if (c && S.students[c]) return c;
+  if (isStaff()) return Object.keys(S.students)[0] || "";
+  return "";
+}
+const loggedIn = () => isStaff() || !!curCode();
+function curStudent() { return S.students[curCode()] || null; }
+
+/* ========== 遊戲執行環境（自動清除計時器、防止重複完成、支援 3 級難度） ========== */
+let run = null;
+function stopRun() {
+  if (!run) return;
+  const r = run; run = null;
+  r.dead = true;
+  r.timers.forEach(clearTimeout);
+  r.intervals.forEach(clearInterval);
+  r.cleanups.forEach(f => { try { f(); } catch (e) { /* ignore */ } });
+}
+function makeCtx(area, act, lv) {
+  const c = {
+    area, act, lv, dead: false, fin: false, timers: [], intervals: [], cleanups: [],
+    v: (a, b, d) => [a, b, d][lv - 1],
+    q: sel => area.querySelector(sel),
+    html: h => { area.innerHTML = h; },
+    later(fn, ms) { const t = setTimeout(() => { if (!c.dead) fn(); }, ms); c.timers.push(t); return t; },
+    every(fn, ms) { const t = setInterval(() => { if (!c.dead) fn(); }, ms); c.intervals.push(t); return t; },
+    onStop(f) { c.cleanups.push(f); },
+    fb(id, text) { const e = area.querySelector("#" + id); if (e) e.textContent = text; },
+    finish(detail) {
+      if (c.dead || c.fin) return;
+      c.fin = true;
+      c.later(() => complete(act.id, (detail || "已完成任務") + "（Level " + lv + "）"), 350);
+    }
+  };
+  return c;
 }
 
-  function rules(titleText, itemsList) {
-    let out = '<div class="rules"><div style="font-weight:900;margin-bottom:8px">📌 ' + titleText + ' 玩法說明</div>';
-    itemsList.forEach((txt, idx) => {
-      out += '<div class="rule"><div class="rnum">' + (idx + 1) + '</div><div>' + txt + '</div></div>';
+function complete(aid, detail) {
+  stopRun();
+  const a = ACT(aid);
+  const st = curStudent();
+  const preview = isStaff();
+  if (!preview && st) {
+    st.done[aid] = true;
+    S.records.unshift({ t: Date.now(), date: new Date().toLocaleString("zh-HK", { hour12: false }), code: curCode(), name: st.name, aid, activity: a.name, goal: a.goal, detail: detail || "已完成任務" });
+    if (S.records.length > 3000) S.records.length = 3000;
+    save();
+  }
+  content.innerHTML = '<div class="panel center"><div class="success">🎉</div><h2>太棒了！完成「' + esc(a.name) + '」</h2>' +
+    '<p class="muted">' + esc(detail || "已記錄本次訓練進度。") + '</p>' +
+    (preview ? '<p class="muted">（治療師試玩，不會寫入學童紀錄）</p>' : '') +
+    '<div class="row center-row"><button class="btn" type="button" id="bkHome">返回今日任務</button><button class="btn secondary" type="button" id="bkRec">查看訓練紀錄</button></div></div>';
+  $("bkHome").addEventListener("click", () => setView("child"));
+  $("bkRec").addEventListener("click", () => setView("records"));
+}
+
+function launch(aid, lvOverride) {
+  const st = curStudent();
+  const a = ACT(aid);
+  if (!a) { notify("❌ 找不到此訓練活動"); return; }
+  if (!isStaff() && !(st && st.week.includes(aid))) { notify("🔒 此活動尚未由治療師指派"); return; }
+  const lv = lvOverride ? parseLevel(lvOverride) : parseLevel(st && st.levels[aid]);
+  stopRun();
+  content.innerHTML = '<div class="panel"><div class="row"><div><span class="badge">' + esc(a.goal) + '</span> <span class="pill">Level ' + lv + '</span><h2 class="h-tight">' + esc(a.icon) + ' ' + esc(a.name) + '</h2></div>' +
+    '<button class="btn secondary" type="button" id="exitGame">← 返回列表</button></div><div id="gameArea" class="game"></div></div>';
+  $("exitGame").addEventListener("click", () => { stopRun(); render(); });
+  const area = $("gameArea");
+  const ctx = makeCtx(area, a, lv);
+  run = ctx;
+  const fn = GAMES[a.mode] || GAMES.physical;
+  try { fn(ctx, a); } catch (e) { console.error(e); area.innerHTML = '<div class="status">⚠️ 這個遊戲載入失敗，請返回再試。</div>'; }
+}
+
+/* ========== 遊戲：每款都有 Level 1 / 2 / 3，並且每次開始都會隨機 ========== */
+const GAMES = {};
+
+function randPos(prev, xr, yr, minDist) {
+  let p;
+  for (let i = 0; i < 30; i++) {
+    p = { x: between(xr[0], xr[1]), y: between(yr[0], yr[1]) };
+    if (!prev || Math.hypot(p.x - prev.x, p.y - prev.y) >= minDist) break;
+  }
+  return p;
+}
+
+/* 1 視覺跟隨：L1 大火箭、5 次；L2 中、7 次；L3 小、9 次且距離更遠 */
+GAMES.tracking = c => {
+  const N = c.v(5, 7, 9), fs = c.v(60, 48, 36), md = c.v(22, 30, 40);
+  c.html('<div class="status">用眼睛跟著火箭，看到後再點擊。</div>' +
+    rules("火箭追蹤", ["先用眼睛跟隨火箭。", "看到火箭後點擊。", "每次成功後火箭移動到新位置。", "完成" + N + "次後，遊戲立即結束。"]) +
+    '<div class="track-row" id="tr"></div><div class="status">進度：<span id="n">0</span> / ' + N + '</div>');
+  let n = 0, prev = null;
+  const r = btn("🚀", "rocket");
+  r.style.fontSize = fs + "px";
+  c.q("#tr").appendChild(r);
+  const move = () => {
+    const p = randPos(prev, [6, 86], [26, 74], md);
+    prev = p;
+    r.style.left = p.x + "%"; r.style.top = p.y + "%";
+  };
+  move();
+  r.addEventListener("click", () => {
+    if (n >= N) return;
+    n++;
+    c.q("#n").textContent = n;
+    if (n >= N) c.finish("火箭追蹤完成 " + N + " 次"); else move();
+  });
+};
+
+/* 2 眼球跳動：L1 3 排×6 格；L2 4 排×8 格；L3 5 排×8 格、每排目標更多 */
+GAMES.saccadic = c => {
+  const rows = c.v(3, 4, 5), cols = c.v(6, 8, 8);
+  const T = pick(["🐰", "🐱", "🐶", "🐼"]);
+  const D = ["🐶", "🐱", "🦊", "🐼", "🐸", "🐻", "🐨", "🐵", "🐰"].filter(x => x !== T);
+  const need = [], got = new Array(rows).fill(0), data = [];
+  let total = 0, found = 0;
+  for (let r = 0; r < rows; r++) {
+    const k = c.v(2, 2 + rnd(2), 2 + rnd(3));
+    need.push(k); total += k;
+    const row = [];
+    for (let i = 0; i < cols; i++) row.push(i < k ? T : pick(D));
+    data.push(shuffle(row));
+  }
+  c.html('<div class="status">由左至右、上至下找出所有 ' + T + '。</div>' +
+    rules("森林動物", ["請從最上面那一排開始找。", "每一排有 2 至 " + c.v(2, 3, 4) + " 個 " + T + "。", "必須找出上一排所有的目標，才可以選下一排。", "全部找齊才會完成。"]) +
+    '<div class="cgrid" style="--cols:' + cols + ';--mw:760px;gap:4px" id="g"></div><div id="fb" class="status">請從第一排開始。</div>' +
+    '<div class="status">已找到：<span id="cnt">0</span> / ' + total + '</div>');
+  const g = c.q("#g");
+  data.forEach((row, r) => row.forEach(icon => {
+    const b = btn(icon, "cell small");
+    b.addEventListener("click", () => {
+      if (b.dataset.done) return;
+      for (let i = 0; i < r; i++) if (got[i] < need[i]) { c.fb("fb", "👀 請先完成第 " + (i + 1) + " 排。"); flash(b); return; }
+      if (icon === T) {
+        b.dataset.done = "1"; b.classList.add("ok"); b.textContent = "✅";
+        found++; got[r]++;
+        c.fb("cnt", found);
+        c.fb("fb", "✅ 找到了！繼續找。");
+        if (found === total) { c.fb("fb", "🎉 全部找到！"); c.finish("找出全部 " + total + " 個 " + T); }
+      } else { c.fb("fb", "這不是 " + T + " 喔。"); flash(b); }
     });
-    out += '</div>';
-    return out;
-  }
+    g.appendChild(b);
+  }));
+};
 
-function getActiveCodeForRecord() {
-    // 1. 若目前是學童／家長登入階段，優先使用登入時驗證通過的 code
-    if (typeof isStaffOrAdmin === "function" && !isStaffOrAdmin()) {
-      if (state.activeChildCode && String(state.activeChildCode).trim()) {
-        return String(state.activeChildCode).trim().toUpperCase();
-      }
-      const sessionCode = sessionStorage.getItem("ot_active_child_code");
-      if (sessionCode && sessionCode.trim()) {
-        return sessionCode.trim().toUpperCase();
-      }
-    }
-
-    // 2. 治療師／管理員，或尚未設定 activeChildCode 時的預設值
-    if (state.accessCode && String(state.accessCode).trim()) {
-      return String(state.accessCode).trim().toUpperCase();
-    }
-    return "DEFAULT";
-  }
-
-  function getStudentNameForCode(code) {
-    if (state.codeDirectory && state.codeDirectory[code] && state.codeDirectory[code].name) {
-      return state.codeDirectory[code].name;
-    }
-    if (state.student && state.student.name && state.student.name.trim()) {
-      return state.student.name.trim();
-    }
-    return "未命名學童";
-  }
-
-  function getVisibleRecords() {
-    const activeCode = getActiveCodeForRecord();
-    const allRecords = Array.isArray(state.records) ? state.records : [];
-
-    // 治療師或管理員可看全部紀錄；Client 只能看自己目前登入碼的紀錄
-    if (typeof isStaffOrAdmin === "function" && isStaffOrAdmin()) {
-      return allRecords;
-    }
-
-    return allRecords.filter(r => r && r.code === activeCode);
-  }
-
-  function finish(activityId, detailText) {
-    if (gameCleanup) {
-      gameCleanup();
-      gameCleanup = null;
-    }
-
-    const act = ACTIVITIES.find(x => x[0] === activityId);
-    const actName = act ? act[1] : activityId;
-    const actGoal = act ? act[2] : "一般訓練";
-
-    const activeCode = getActiveCodeForRecord();
-    const studentName = getStudentNameForCode(activeCode);
-
-    if (!state.doneByCode || typeof state.doneByCode !== "object") {
-      state.doneByCode = {};
-    }
-    if (!state.doneByCode[activeCode] || typeof state.doneByCode[activeCode] !== "object") {
-      state.doneByCode[activeCode] = {};
-    }
-    state.doneByCode[activeCode][activityId] = true;
-    state.done = state.doneByCode[activeCode];
-
-    if (!Array.isArray(state.records)) {
-      state.records = [];
-    }
-
-    state.records.unshift({
-      date: new Date().toLocaleString("zh-HK", { hour12: false }),
-      code: activeCode,
-      studentName: studentName,
-      activityId: activityId,
-      activity: actName,
-      goal: actGoal,
-      detail: detailText || "已完成任務"
+/* 3 視覺掃視：格數 9 / 12 / 16，目標數 3-4 / 4-6 / 5-8 */
+GAMES.scanning = c => {
+  const themes = [
+    { t: "⭐", l: "金色星星", title: "星星排排站：左至右掃視", d: ["🚗", "🌳", "🐶", "🚙", "🌲", "🚕", "🚌"] },
+    { t: "🍎", l: "紅蘋果", title: "果園找找看：左至右掃視", d: ["🍌", "🍇", "🍊", "🥕", "🌽", "🥦", "🍞"] },
+    { t: "🐶", l: "小狗", title: "動物排排隊：左至右掃視", d: ["🐱", "🐸", "🦋", "🐢", "🐥", "🐟", "🐞"] },
+    { t: "🚗", l: "紅色汽車", title: "公路找找看：左至右掃視", d: ["🚲", "🚌", "✈️", "🚂", "🛵", "🚁", "⛵"] }
+  ];
+  const th = pick(themes), size = c.v(9, 12, 16), cols = c.v(3, 4, 4);
+  const total = c.v(3 + rnd(2), 4 + rnd(3), 5 + rnd(4));
+  const items = [];
+  for (let i = 0; i < size; i++) items.push(i < total ? { icon: th.t, hit: true } : { icon: pick(th.d), hit: false });
+  c.html('<div class="status">由左至右找出全部' + th.l + '（共 ' + total + ' 個）。</div>' +
+    rules(th.title, ["由最左邊開始，一格一格向右找。", "找到一個目標後，再繼續向右掃視。", "所有圖片外觀相同，不會提示正確答案。", "找到全部 " + total + " 個目標後，遊戲立即結束。"]) +
+    '<div class="cgrid" style="--cols:' + cols + ';--mw:' + (cols * 150) + 'px" id="g"></div><div id="fb" class="status">請由最左邊開始掃視。</div><div class="status">已找到：<span id="cnt">0</span> / ' + total + '</div>');
+  let found = 0;
+  shuffle(items).forEach(it => {
+    const b = btn(it.icon, "cell");
+    b.addEventListener("click", () => {
+      if (b.dataset.done) return;
+      if (!it.hit) { c.fb("fb", "再找一找，目標是" + th.l + "。"); flash(b); return; }
+      b.dataset.done = "1"; b.classList.add("ok"); b.textContent = "✓";
+      found++; c.fb("cnt", found);
+      if (found >= total) { c.fb("fb", "🎉 全部找到！"); c.finish("找出全部 " + total + " 個" + th.l); }
+      else c.fb("fb", "很好！繼續由左至右掃視。");
     });
-
-    saveState();
-
-    content.innerHTML =
-      '<div class="panel" style="text-align:center">' +
-        '<div class="success">🎉</div>' +
-        '<h2>太棒了！完成「' + actName + '」</h2>' +
-        '<p class="muted">' + (detailText || "已記錄本次訓練進度。") + '</p>' +
-        '<div class="row" style="justify-content:center;margin-top:20px">' +
-          '<button class="btn" type="button" id="backFromFinish">返回今日任務</button>' +
-          '<button class="btn secondary" type="button" id="viewRecordsFromFinish">查看訓練紀錄</button>' +
-        '</div>' +
-      '</div>';
-
-    const backBtn = document.getElementById("backFromFinish");
-    if (backBtn) backBtn.addEventListener("click", () => setView("child"));
-
-    const recBtn = document.getElementById("viewRecordsFromFinish");
-    if (recBtn) recBtn.addEventListener("click", () => setView("records"));
-  }
-  function launch(activityId) {
-    if (!isStaffOrAdmin() && !state.weekActivities.includes(activityId)) {
-      notify("🔒 此活動尚未由治療師指派");
-      return;
-    }
-
-      const act = ACTIVITIES.find(x => x[0] === activityId);
-      if (!act) {
-        notify("❌ 找不到此訓練活動");
-        return;
-      }
-
-      content.innerHTML =
-        '<div class="panel">' +
-          '<div class="row" style="margin-bottom:12px">' +
-            '<div>' +
-              '<span class="badge">' + act[2] + '</span>' +
-              '<h2 style="margin:6px 0 0">' + act[3] + ' ' + act[1] + '</h2>' +
-            '</div>' +
-            '<button class="btn secondary" type="button" id="exitGameBtn">← 返回列表</button>' +
-          '</div>' +
-          '<div id="gameArea" class="game"></div>' +
-        '</div>';
-
-      const exitBtn = document.getElementById("exitGameBtn");
-      if (exitBtn) {
-        exitBtn.addEventListener("click", () => {
-          if (gameCleanup) {
-            gameCleanup();
-            gameCleanup = null;
-          }
-          render();
-        });
-      }
-
-      const area = document.getElementById("gameArea");
-      const modeMap = {
-        tracking: gameTracking,
-        saccadic: gameSaccadic,
-        scanning: gameScanning,
-        match: gameMatch,
-        figure: gameFigure,
-        perception: gamePerception,
-        catch: gameCatch,
-        rhythm: gameRhythm,
-        finger: gameFinger,
-        dexterity: gameDexterity,
-        difference: gameDifference,
-        sequence: gameSequence,
-        bilateral: gameBilateral,
-        planning: gamePlanning,
-        maze: gameMaze,
-        attention: gameAttention,
-        sustain: gameSustain,
-        inhibit: gameInhibit,
-        memory: gameMemory,
-        flex: gameFlex,
-        trace: gameTrace,
-        chinese: gameChinese,
-        english: gameEnglish,
-        ocean: gameOcean,
-        dino: gameDino,
-        physical: gamePhysical
-      };
-
-      const runner = modeMap[act[5]];
-      if (typeof runner === "function") {
-        runner(area, act);
-      } else {
-        gamePhysical(area, act);
-      }
-    }
-
-  function render() {
-    if (gameCleanup) {
-      gameCleanup();
-      gameCleanup = null;
-    }
-
-    // 若非 Admin/治療師，卻停留在 therapist 分頁，強制導回 child
-    if (state.view === "therapist" && !isStaffOrAdmin()) {
-      state.view = "child";
-      saveState();
-    }
-
-    document.querySelectorAll(".tab").forEach(tab => {
-      tab.classList.toggle("active", tab.dataset.view === state.view);
-    });
-
-    syncTabsBar();
-
-    if (state.view === "child") {
-      if (state.childUnlocked || isStaffOrAdmin()) {
-        childHome();
-      } else {
-        childGate();
-      }
-    } else if (state.view === "therapist") {
-      therapist();
-    } else if (state.view === "records") {
-      records();
-    } else if (state.view === "parent") {
-      parent();
-    }
-
-    bindShellEvents();
-  }
-
-  function bindShellEvents() {
-    document.querySelectorAll(".tab").forEach(tab => {
-      tab.onclick = () => setView(tab.dataset.view);
-    });
-
-    const logoutBtn = document.getElementById("logoutBtn");
-    if (logoutBtn) {
-      logoutBtn.onclick = () => {
-        state.childUnlocked = false;
-        state.therapistViewUnlocked = false;
-        state.adminUnlocked = false;
-        state.view = "child";
-        saveState();
-        render();
-        notify("👋 已登出");
-      };
-    }
-  }
-
-function childGate() {
-    syncTabsBar();
-
-    const adminPwd = String(state.adminCode || "1234").trim();
-
-    let html = '';
-    html += '<div class="panel" style="max-width:540px;margin:20px auto;text-align:center">';
-    html += '<div style="font-size:64px">🗝️</div><span class="badge">家長／學童登入</span>';
-    html += '<h2>輸入你的訓練碼</h2>';
-    html += '<p class="muted">請向治療師取得專屬 code；登入後可開始本週遊戲及領取獎勵。</p>';
-    html += '<input id="accessCode" inputmode="text" autocomplete="one-time-code" placeholder="例如 OT-4826" style="width:100%;text-align:center;letter-spacing:2px;text-transform:uppercase;padding:14px;border:2px solid var(--line);border-radius:16px;margin:10px 0;outline:none;font-weight:bold;color:var(--p2)">';
-    html += '<button class="btn" id="accessBtn" style="width:100%">進入我的訓練 ▶</button>';
-    html += '<p id="accessHint" class="muted">此示範資料不會連接真實病歷。</p>';
-
-    html += '<hr style="margin:20px 0;border:0;border-top:1px solid var(--line)">';
-    html += '<div style="text-align:left">';
-    html += '<div class="muted" style="margin-bottom:6px"><b>🛠️ 管理員快速入口</b>（目前密碼：' + adminPwd + '）</div>';
-    html += '<div style="display:flex;gap:8px">';
-    html += '<input id="adminCodeInput" type="password" placeholder="輸入管理員密碼" style="flex:1;padding:10px 12px;border:2px solid var(--line);border-radius:14px">';
-    html += '<button class="btn secondary" type="button" id="adminLoginBtn">Admin 登入</button>';
-    html += '</div>';
-    html += '</div>';
-    html += '</div>';
-
-    content.innerHTML = html;
-
-    const handleChildLogin = () => {
-      const codeInput = document.getElementById("accessCode");
-      const entered = codeInput ? codeInput.value.trim().toUpperCase() : "";
-      const hint = document.getElementById("accessHint");
-
-      const validIssuedCodes = Array.isArray(state.issuedCodes)
-        ? state.issuedCodes.map(c => String(c).trim().toUpperCase())
-        : [];
-      const isGeneratedCode = entered && validIssuedCodes.includes(entered);
-
-      if (entered && (entered === String(state.accessCode || "").toUpperCase() || isGeneratedCode)) {
-        state.childUnlocked = true;
-        state.activeChildCode = entered;
-        sessionStorage.setItem("ot_active_child_code", entered);
-
-        if (!state.doneByCode || typeof state.doneByCode !== "object") {
-          state.doneByCode = {};
-        }
-        state.done = state.doneByCode[entered] || {};
-
-        saveState();
-        render();
-      } else if (entered && entered === String(state.uberCode || "").toUpperCase()) {
-        state.therapistViewUnlocked = true;
-        state.view = "therapist";
-        saveState();
-        render();
-        notify("👁️ 已使用 Uber Code 進入治療師檢視模式");
-      } else if (entered === adminPwd.toUpperCase()) {
-        state.adminUnlocked = true;
-        state.childUnlocked = true;
-        state.therapistViewUnlocked = true;
-        state.view = "therapist";
-        saveState();
-        render();
-        notify("🔓 已進入最高管理員模式");
-      } else if (hint) {
-        hint.textContent = "Code 不正確，請向治療師或家長確認。";
-        hint.style.color = "#c0365b";
-      }
-    };
-
-    const accessBtn = document.getElementById("accessBtn");
-    if (accessBtn) {
-      accessBtn.addEventListener("click", handleChildLogin);
-    }
-
-    const codeInputEl = document.getElementById("accessCode");
-    if (codeInputEl) {
-      codeInputEl.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") handleChildLogin();
-      });
-    }
-
-    const adminLoginBtn = document.getElementById("adminLoginBtn");
-    if (adminLoginBtn) {
-      adminLoginBtn.addEventListener("click", () => {
-        const pwdInput = document.getElementById("adminCodeInput");
-        const entered = pwdInput ? pwdInput.value.trim() : "";
-
-        if (entered === adminPwd) {
-          state.adminUnlocked = true;
-          state.childUnlocked = true;
-          state.therapistViewUnlocked = true;
-          state.view = "therapist";
-          saveState();
-          render();
-          notify("🔓 已進入最高管理員模式");
-        } else {
-          notify("❌ 管理員密碼不正確");
-        }
-      });
-    }
-  }
-function childHome() {
-    syncTabsBar();
-
-    const assignedIds = Array.isArray(state.weekActivities) ? state.weekActivities : [];
-    const totalCount = assignedIds.length;
-    const doneCount = assignedIds.filter(id => state.done[id]).length;
-    const progressPercent = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
-
-    let html = '<div class="panel">';
-    html += '<div class="row">';
-    html += '  <div>';
-    html += '    <span class="badge">👦 ' + (state.student.name || "小朋友") + ' 的本週任務</span>';
-    html += '    <h2 style="margin:6px 0 2px">本週指派訓練活動</h2>';
-    html += '    <div class="muted">已完成 ' + doneCount + ' / ' + totalCount + ' 項（' + progressPercent + '%）</div>';
-    html += '  </div>';
-    if (typeof isStaffOrAdmin === "function" && isStaffOrAdmin()) {
-      html += '  <button class="btn secondary" type="button" id="tryAll">🎮 試玩全部 ' + ACTIVITIES.length + ' 個遊戲</button>';
-    }
-    html += '</div>';
-
-    if (totalCount === 0) {
-      html += '<div class="note" style="margin-top:16px">目前治療師尚未指派本週活動，請先到治療師專區勾選活動並按「儲存方案設定」。</div>';
-    } else {
-      html += '<div class="cards" style="margin-top:16px">';
-      assignedIds.forEach((id, i) => {
-        const activityData = ACTIVITIES.find(x => x[0] === id);
-        if (!activityData) return;
-
-        const isDone = Boolean(state.done[id]);
-        const btnClass = isDone ? "btn secondary" : "btn";
-        const btnText = isDone ? "再玩一次" : "開始遊戲";
-        const levelText = state.activityLevels[id] || "Level 1";
-
-        html += '<div class="card accent' + ((i % 3) + 1) + '">';
-        html += '<div style="font-size:44px">' + activityData[3] + '</div>';
-        html += '<h3 style="margin:8px 0 4px">' + activityData[1] + '</h3>';
-        html += '<div class="muted">' + activityData[2] + '</div>';
-        html += '<div><span class="pill" style="margin-top:8px">' + levelText + ' · 約5分鐘</span></div>';
-        html += '<button class="' + btnClass + '" type="button" data-play="' + id + '" style="width:100%;margin-top:12px">' + btnText + ' ▶</button>';
-        html += '</div>';
-      });
-      html += '</div>';
-
-      html += '<div class="note" style="margin-top:18px">🌟 完成全部 ' + totalCount + ' 個指派活動後，即可解鎖新的主題獎勵！</div>';
-    }
-
-    html += '</div>';
-
-    content.innerHTML = html;
-
-    content.querySelectorAll("[data-play]").forEach(btn => {
-      btn.addEventListener("click", () => launch(btn.dataset.play));
-    });
-
-    const tryAllBtn = document.getElementById("tryAll");
-    if (tryAllBtn) {
-      tryAllBtn.addEventListener("click", showAllGames);
-    }
-  }
-  function gameTracking(area, activityData) {
-    let html = '<div class="status">用眼睛跟著火箭，看到後再點擊。</div>';
-    html += rules("火箭追蹤", ["先用眼睛跟隨火箭。", "看到火箭後點擊。", "每次成功後火箭移動到新位置。", "完成5次後，遊戲立即結束。"]);
-    html += '<div class="track-row" id="tr" style="position:relative;background:#121d34;border-radius:20px;padding:25px;min-height:130px"></div>';
-    html += '<div class="status">進度：<span id="n">0</span> / 5</div>';
-
-    area.innerHTML = html;
-
-    const row = document.getElementById("tr");
-    const positions = ["6%", "26%", "46%", "66%", "82%"];
-    const rocket = document.createElement("button");
-    rocket.type = "button";
-
-    rocket.style.cssText = "position:absolute;top:50%;border:0;background:transparent;font-size:50px;cursor:pointer;transition:left .45s ease";
-    rocket.textContent = "🚀";
-    row.appendChild(rocket);
-
-    let currentCount = 0;
-    let bobOffset = 0;
-
-    function applyRocketTransform() {
-      rocket.style.transform = "translateY(calc(-50% + " + bobOffset + "px))";
-    }
-
-    let animationInterval = setInterval(() => {
-      if (currentCount < 5) {
-        bobOffset = (bobOffset === -8) ? 8 : -8;
-        applyRocketTransform();
-      }
-    }, 500);
-
-    gameCleanup = () => clearInterval(animationInterval);
-
-    function moveRocket() {
-      rocket.style.left = positions[currentCount] || "82%";
-      bobOffset = 0;
-      applyRocketTransform();
-    }
-
-    moveRocket();
-
-    rocket.addEventListener("click", () => {
-      if (currentCount >= 5) return;
-      currentCount++;
-      document.getElementById("n").textContent = currentCount;
-      if (currentCount >= 5) {
-        finish(activityData[0], "火箭追蹤完成 5 次");
-      } else {
-        moveRocket();
-      }
-    });
-  }
-
-  function gameSaccadic(area, activityData) {
-    let found = 0;
-    const rows = 4;
-    const cols = 8;
-    const targetIcon = "🐰";
-    const distractors = ["🐶", "🐱", "🦊", "🐼", "🐸", "🐻", "🐨", "🐵"];
-
-    let gridData = [];
-    let totalTargets = 0;
-
-    for (let r = 0; r < rows; r++) {
-      let rowTargets = Math.floor(Math.random() * 2) + 2;
-      totalTargets += rowTargets;
-
-      let rowArr = [];
-      for (let i = 0; i < cols; i++) {
-        if (i < rowTargets) {
-          rowArr.push(targetIcon);
-        } else {
-          const randomDistractor = distractors[Math.floor(Math.random() * distractors.length)];
-          rowArr.push(randomDistractor);
-        }
-      }
-
-      gridData.push(shuffleArray(rowArr));
-    }
-
-    let html = '<div class="status">由左至右、上至下找出所有兔兔。</div>';
-    html += rules("森林兔兔", [
-      "請從最上面那一排開始找。",
-      "每一排有至少兩隻兔兔。",
-      "必須找出上一排所有的兔兔，才可以選下一排。",
-      "全部找齊才會完成。"
-    ]);
-    html += '<div style="display:grid;grid-template-columns:repeat(' + cols + ',1fr);gap:4px;max-width:760px;margin:16px auto" id="saccadicGrid"></div>';
-    html += '<div id="saccadicFeedback" class="status">請從第一排開始。</div>';
-    html += '<div class="status">已找到：<span id="saccadicCount">0</span> / ' + totalTargets + '</div>';
-
-    area.innerHTML = html;
-
-    const grid = document.getElementById("saccadicGrid");
-
-    let targetsPerRow = [];
-    gridData.forEach(row => {
-      let count = 0;
-      row.forEach(item => { if (item === targetIcon) count++; });
-      targetsPerRow.push(count);
-    });
-
-    let foundPerRow = [0, 0, 0, 0];
-
-    gridData.forEach((row, r) => {
-      row.forEach((icon) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = icon;
-        btn.style.cssText = "aspect-ratio:1;border:0;border-radius:12px;background:#26334e;color:#fff;font-size:26px;cursor:pointer";
-
-        btn.addEventListener("click", () => {
-          if (btn.dataset.done === "1") return;
-
-          for (let i = 0; i < r; i++) {
-            if (foundPerRow[i] < targetsPerRow[i]) {
-              document.getElementById("saccadicFeedback").textContent = "👀 請先完成第 " + (i + 1) + " 排的兔兔。";
-              btn.classList.add("wrong");
-              setTimeout(() => btn.classList.remove("wrong"), 250);
-              return;
-            }
-          }
-
-          if (icon === targetIcon) {
-            btn.dataset.done = "1";
-            btn.style.background = "#22a06b";
-            btn.textContent = "✅";
-            found++;
-            foundPerRow[r]++;
-
-            document.getElementById("saccadicCount").textContent = found;
-            document.getElementById("saccadicFeedback").textContent = "✅ 找到了！繼續找。";
-
-            if (found === totalTargets) {
-              document.getElementById("saccadicFeedback").textContent = "🎉 全部找到！";
-              setTimeout(() => finish(activityData[0], "找出全部 " + totalTargets + " 隻兔兔"), 350);
-            }
-          } else {
-            document.getElementById("saccadicFeedback").textContent = "這不是兔兔喔。";
-            btn.classList.add("wrong");
-            setTimeout(() => btn.classList.remove("wrong"), 250);
-          }
-        });
-        grid.appendChild(btn);
-      });
-    });
-  }
-
-  function gameScanning(area, activityData) {
-    let found = 0;
-    const total = 5;
-    const targets = [1, 3, 6, 9, 11];
-    const icons = ["🚗", "⭐", "🌳", "⭐", "🐶", "🚙", "⭐", "🌲", "🚕", "⭐", "🚌", "⭐"];
-
-    let html = '<div class="status">由左至右找出全部金色星星。</div>';
-    html += rules("星星排排站：左至右掃視", [
-      "由最左邊開始，一格一格向右找。",
-      "找到一顆星星後，再繼續向右掃視。",
-      "所有圖片一開始保持相同外觀，不會點亮正確答案或下一個位置。",
-      "找到5顆星星後，遊戲立即結束。"
-    ]);
-    html += '<div class="scan" id="scanGrid" style="max-width:620px;margin:16px auto"></div>';
-    html += '<div id="scanFeedback" class="status">請由最左邊開始掃視。</div>';
-    html += '<div class="status">已找到：<span id="scanCount">0</span> / 5</div>';
-
-    area.innerHTML = html;
-
-    const grid = document.getElementById("scanGrid");
-
-    icons.forEach((icon, i) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = icon;
-      btn.style.cssText = "aspect-ratio:1;border:0;border-radius:18px;background:#26334e;color:#fff;font-size:34px;cursor:pointer;transition:.15s";
-
-      btn.addEventListener("click", () => {
-        if (btn.dataset.done === "1") return;
-
-        if (!targets.includes(i)) {
-          document.getElementById("scanFeedback").textContent = "再找一找，目標是金色星星。";
-          btn.classList.add("wrong");
-          setTimeout(() => btn.classList.remove("wrong"), 250);
-          return;
-        }
-
-        btn.dataset.done = "1";
-        btn.disabled = true;
-        btn.style.background = "#22a06b";
-        btn.textContent = "✓";
-
-        found++;
-        document.getElementById("scanCount").textContent = found;
-
-        if (found >= total) {
-          document.getElementById("scanFeedback").textContent = "🎉 全部找到！";
-          setTimeout(() => finish(activityData[0], "找出全部 5 顆星星"), 300);
-        } else {
-          document.getElementById("scanFeedback").textContent = "很好！繼續由左至右掃視。";
-        }
-      });
-      grid.appendChild(btn);
-    });
-  }
-
-  function gameMatch(area, activityData) {
-    let round = 0;
-    const totalRounds = 4;
-    const iconsPool = ["🔷", "🔶", "♦️", "🔹", "💠", "🔺", "🔻", "🟦", "🟧", "🟨", "🟩", "🟪", "🔴", "🔵", "🟢", "🟡"];
-
-    function renderRound() {
-      const target = iconsPool[Math.floor(Math.random() * iconsPool.length)];
-      let options = [target];
-
-      while (options.length < 16) {
-        const dist = iconsPool[Math.floor(Math.random() * iconsPool.length)];
-        if (dist !== target) {
-          options.push(dist);
-        }
-      }
-      options = shuffleArray(options);
-
-      let html = '<div class="status">目標圖案：<span style="font-size:44px">' + target + '</span></div>';
-      html += rules("一樣嗎？", [
-        "在下方 16 個圖案中，找出唯一 1 個與上方目標完全一樣的圖案。",
-        "每一關只有 1 個正確答案。",
-        "共有 " + totalRounds + " 關。"
-      ]);
-      html += '<div class="choicegrid" id="cg" style="grid-template-columns:repeat(4,1fr)"></div>';
-      html += '<div id="matchFeedback" class="status">第 ' + (round + 1) + ' / ' + totalRounds + ' 關</div>';
-
-      area.innerHTML = html;
-
-      const grid = document.getElementById("cg");
-
-      options.forEach(icon => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = icon;
-
-        btn.addEventListener("click", () => {
-          if (icon === target) {
-            btn.className = "correct";
-            btn.textContent = "✅";
-            round++;
-
-            if (round === totalRounds) {
-              setTimeout(() => finish(activityData[0], "完成 " + totalRounds + " 關視覺辨識"), 350);
-            } else {
-              setTimeout(renderRound, 400);
-            }
-          } else {
-            btn.className = "wrong";
-            setTimeout(() => btn.classList.remove("wrong"), 250);
-          }
-        });
-        grid.appendChild(btn);
-      });
-    }
-
-    renderRound();
-  }
-
-  function gameFigure(area, activityData) {
-    const target = "🐰";
-    const items = ["🌳", "🐶", "🍎", "🐰", "🌳", "🚗", "🐱", "🐰", "🌸", "🐰", "🍌", "🦊", "🐰", "🌼", "🐰"];
-
-    let totalTargetCount = 0;
-    items.forEach(x => { if (x === target) totalTargetCount++; });
-
-    let found = 0;
-
-    let html = '<div class="status">在畫面中找出所有藏起來的兔兔。</div>';
-    html += rules("找找藏起來", [
-      "由左至右慢慢掃視。",
-      "必須把畫面內全部 " + totalTargetCount + " 隻兔兔都找出來，才會通關。",
-      "按錯可以再試。"
-    ]);
-    html += '<div class="choicegrid" id="findGrid" style="background:#eef6ff;padding:16px;border-radius:20px;grid-template-columns:repeat(5,1fr)"></div>';
-    html += '<div id="findFeedback" class="status">已找到：0 / ' + totalTargetCount + '</div>';
-
-    area.innerHTML = html;
-
-    const grid = document.getElementById("findGrid");
-
-    items.forEach(icon => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = icon;
-      btn.style.background = "transparent";
-      btn.style.fontSize = "38px";
-
-      btn.addEventListener("click", () => {
-        if (btn.dataset.found === "1") return;
-
+    c.q("#g").appendChild(b);
+  });
+};
+
+/* 4 視覺辨識：L1 3 關 9 選項；L2 4 關 16 選項；L3 5 關 16 個相似圖案 */
+GAMES.match = c => {
+  const pool = ["🔷", "🔶", "♦️", "🔹", "💠", "🔺", "🔻", "🟦", "🟧", "🟨", "🟩", "🟪", "🔴", "🔵", "🟢", "🟡"];
+  const similar = ["🔷", "🔹", "💠", "🟦", "🔵", "🔶", "🟧", "🟠"];
+  const total = c.v(3, 4, 5), nopt = c.v(9, 16, 16), cols = c.v(3, 4, 4);
+  let round = 0, locked = false;
+  function show() {
+    locked = false;
+    const src = c.lv === 3 ? similar : pool;
+    const target = pick(src);
+    let opts = [target];
+    if (c.lv === 3) { while (opts.length < nopt) { const d = pick(src); if (d !== target) opts.push(d); } }
+    else opts = opts.concat(sample(src.filter(x => x !== target), nopt - 1));
+    c.html('<div class="status">目標圖案：<span class="big-emoji">' + target + '</span></div>' +
+      rules("一樣嗎？", ["在下方 " + nopt + " 個圖案中，找出唯一 1 個與上方目標完全一樣的圖案。", "每一關只有 1 個正確答案" + (c.lv === 3 ? "，其他圖案會很相似。" : "。"), "共有 " + total + " 關。"]) +
+      '<div class="cgrid" style="--cols:' + cols + ';--mw:' + (cols * 150) + 'px" id="g"></div><div class="status">第 ' + (round + 1) + ' / ' + total + ' 關</div>');
+    shuffle(opts).forEach(icon => {
+      const b = btn(icon, "cell light");
+      b.addEventListener("click", () => {
+        if (locked) return;
         if (icon === target) {
-          btn.dataset.found = "1";
-          btn.className = "correct";
-          btn.style.background = "#c9f0de";
-          btn.textContent = "✅";
-          found++;
-
-          document.getElementById("findFeedback").textContent = "已找到：" + found + " / " + totalTargetCount;
-
-          if (found === totalTargetCount) {
-            setTimeout(() => finish(activityData[0], "找出全部 " + totalTargetCount + " 隻隱藏兔兔"), 400);
-          }
-        } else {
-          btn.className = "wrong";
-          setTimeout(() => btn.classList.remove("wrong"), 250);
-        }
+          locked = true; b.classList.add("correct"); b.textContent = "✅"; round++;
+          if (round >= total) c.finish("完成 " + total + " 關視覺辨識"); else c.later(show, 450);
+        } else flash(b);
       });
-      grid.appendChild(btn);
+      c.q("#g").appendChild(b);
     });
   }
+  show();
+};
 
-  function gamePerception(area, activityData) {
-    const levels = [
-      { size: 2, colors: ["#ef4444", "#3b82f6"], count: 2 },
-      { size: 2, colors: ["#22c55e", "#eab308", "#a855f7"], count: 3 },
-      { size: 3, colors: ["#ef4444", "#3b82f6", "#22c55e"], count: 4 },
-      { size: 3, colors: ["#eab308", "#a855f7", "#ef4444", "#3b82f6"], count: 5 }
-    ];
-    let round = 0;
+/* 5 圖底辨識：格數 12 / 15 / 20；L3 加入相似的干擾動物 */
+GAMES.figure = c => {
+  const SIM = { "🐰": "🐇", "🐱": "🐈", "🐶": "🐕", "🐼": "🐻" };
+  const T = pick(Object.keys(SIM));
+  let others = ["🌳", "🐶", "🍎", "🚗", "🐱", "🌸", "🍌", "🦊", "🌼", "🐼", "🐰", "🍓", "🌲", "🚌"].filter(x => x !== T);
+  if (c.lv === 3) others = others.concat([SIM[T], SIM[T], SIM[T], SIM[T]]);
+  const size = c.v(12, 15, 20), cols = c.v(4, 5, 5);
+  const total = c.v(3, 4 + rnd(3), 6 + rnd(3));
+  const items = shuffle(new Array(total).fill(T).concat(new Array(size - total).fill(0).map(() => pick(others))));
+  let found = 0;
+  c.html('<div class="status">在畫面中找出所有藏起來的 ' + T + '。</div>' +
+    rules("找找藏起來", ["由左至右慢慢掃視。", "必須把畫面內全部 " + total + " 個 " + T + " 都找出來，才會通關。" + (c.lv === 3 ? "注意有相似的干擾動物。" : ""), "按錯可以再試。"]) +
+    '<div class="cgrid field" style="--cols:' + cols + ';--mw:' + (cols * 125) + 'px" id="g"></div><div id="fb" class="status">已找到：0 / ' + total + '</div>');
+  items.forEach(icon => {
+    const b = btn(icon, "cell light");
+    b.addEventListener("click", () => {
+      if (b.dataset.done) return;
+      if (icon === T) {
+        b.dataset.done = "1"; b.classList.add("correct"); b.textContent = "✅"; found++;
+        c.fb("fb", "已找到：" + found + " / " + total);
+        if (found === total) c.finish("找出全部 " + total + " 個隱藏目標");
+      } else flash(b);
+    });
+    c.q("#g").appendChild(b);
+  });
+};
 
-    function renderRound() {
-      const currentLevelInfo = levels[round];
-      const gridDim = currentLevelInfo.size;
-      const totalCells = gridDim * gridDim;
-
-      let targetPattern = new Array(totalCells).fill(null);
-      let availableCells = shuffleArray(Array.from({ length: totalCells }, (_, idx) => idx));
-
-      for (let i = 0; i < currentLevelInfo.count; i++) {
-        let colorIndex = i % currentLevelInfo.colors.length;
-        targetPattern[availableCells[i]] = currentLevelInfo.colors[colorIndex];
-      }
-
-      let userPattern = new Array(totalCells).fill(null);
-      let selectedColor = currentLevelInfo.colors[0];
-
-      let html = '<div class="status">🧩 形狀拼拼樂</div>';
-      html += rules("空間位置模仿", [
-        "觀察左邊的目標圖案。",
-        "在右邊空白的格子中，點選下方顏色，畫出完全一樣的圖案。",
-        "完成後按「檢查答案」。"
-      ]);
-
-      html += '<div class="row" style="max-width:600px;margin:16px auto;align-items:flex-start">';
-
-      html += '<div style="flex:1;text-align:center">';
-      html += '<h4 style="color:#fff">目標</h4>';
-      html += '<div style="display:grid;grid-template-columns:repeat(' + gridDim + ',1fr);gap:4px;background:#94a3b8;padding:6px;border-radius:12px;margin:auto;width:' + (gridDim * 75) + 'px">';
-
-      targetPattern.forEach(c => {
-        let innerHTML = c ? '<div style="width:75%;height:75%;border-radius:50%;background:' + c + '"></div>' : '';
-        html += '<div style="width:100%;aspect-ratio:1;background:#fff;border-radius:6px;display:grid;place-items:center">' + innerHTML + '</div>';
+/* 6 視覺知覺：L1 2×2 三關；L2 2×2→3×3 四關；L3 3×3→4×4 四關 */
+GAMES.perception = c => {
+  const P = shuffle(["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7", "#f97316"]);
+  const levels = c.lv === 1
+    ? [{ size: 2, colors: P.slice(0, 2), count: 2 }, { size: 2, colors: P.slice(0, 2), count: 3 }, { size: 2, colors: P.slice(0, 3), count: 3 }]
+    : c.lv === 2
+      ? [{ size: 2, colors: P.slice(0, 2), count: 2 }, { size: 2, colors: P.slice(0, 3), count: 3 }, { size: 3, colors: P.slice(0, 3), count: 4 }, { size: 3, colors: P.slice(0, 4), count: 5 }]
+      : [{ size: 3, colors: P.slice(0, 4), count: 5 }, { size: 3, colors: P.slice(0, 4), count: 6 }, { size: 4, colors: P.slice(0, 5), count: 8 }, { size: 4, colors: P.slice(0, 5), count: 10 }];
+  let round = 0;
+  const dot = col => '<div class="dot" style="background:' + col + '"></div>';
+  function show() {
+    const L = levels[round], n = L.size * L.size;
+    const target = new Array(n).fill(null), user = new Array(n).fill(null);
+    const cs = shuffle(L.colors);
+    shuffle(Array.from({ length: n }, (_, i) => i)).slice(0, L.count).forEach((p, i) => { target[p] = cs[i % cs.length]; });
+    let sel = L.colors[0];
+    c.html('<div class="status">🧩 形狀拼拼樂</div>' +
+      rules("空間位置模仿", ["觀察左邊的目標圖案。", "在右邊空白的格子中，點選下方顏色，畫出完全一樣的圖案。", "完成後按「檢查答案」。"]) +
+      '<div class="two pair"><div class="center"><h4>目標</h4><div class="pgrid" style="--cols:' + L.size + '">' +
+      target.map(col => '<div class="pcell">' + (col ? dot(col) : "") + '</div>').join("") + '</div></div>' +
+      '<div class="center"><h4>你的畫板</h4><div class="pgrid mine" style="--cols:' + L.size + '" id="ug"></div></div></div>' +
+      '<div class="center"><div>選擇顏色：</div><div id="pal" class="palette"></div></div>' +
+      '<button class="btn block" type="button" id="chk">檢查答案</button><div id="fb" class="status">第 ' + (round + 1) + ' / ' + levels.length + ' 關</div>');
+    const ug = c.q("#ug");
+    for (let i = 0; i < n; i++) {
+      const cell = document.createElement("div");
+      cell.className = "pcell click";
+      cell.addEventListener("click", () => {
+        if (user[i] === sel) { user[i] = null; cell.innerHTML = ""; }
+        else { user[i] = sel; cell.innerHTML = dot(sel); }
       });
-
-      html += '</div></div>';
-
-      html += '<div style="flex:1;text-align:center">';
-      html += '<h4 style="color:#fff">你的畫板</h4>';
-      html += '<div id="userGrid" style="display:grid;grid-template-columns:repeat(' + gridDim + ',1fr);gap:4px;background:var(--p);padding:6px;border-radius:12px;margin:auto;width:' + (gridDim * 75) + 'px">';
-      html += '</div></div>';
-
-      html += '</div>';
-
-      html += '<div style="text-align:center;margin-bottom:16px">';
-      html += '<div style="margin-bottom:8px">選擇顏色：</div>';
-      html += '<div id="palette" style="display:flex;justify-content:center;gap:16px"></div>';
-      html += '</div>';
-
-      html += '<button class="btn" type="button" id="checkPerception" style="display:block;margin:auto;min-width:220px">檢查答案</button>';
-      html += '<div id="perceptionFeedback" class="status">第 ' + (round + 1) + ' / ' + levels.length + ' 關</div>';
-
-      area.innerHTML = html;
-
-      const uGrid = document.getElementById("userGrid");
-      for (let i = 0; i < totalCells; i++) {
-        const cell = document.createElement("div");
-        cell.style.cssText = "width:100%;aspect-ratio:1;background:#fff;border-radius:6px;display:grid;place-items:center;cursor:pointer";
-
-        cell.addEventListener("click", () => {
-          if (userPattern[i] === selectedColor) {
-            userPattern[i] = null;
-            cell.innerHTML = "";
-          } else {
-            userPattern[i] = selectedColor;
-            cell.innerHTML = '<div style="width:75%;height:75%;border-radius:50%;background:' + selectedColor + '"></div>';
-          }
-        });
-        uGrid.appendChild(cell);
-      }
-
-      const palette = document.getElementById("palette");
-      currentLevelInfo.colors.forEach((c) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        const isSelected = (c === selectedColor);
-        const bColor = isSelected ? "#fff" : "transparent";
-        const shadowColor = isSelected ? c : "transparent";
-
-        btn.style.cssText = "width:50px;height:50px;border-radius:50%;background:" + c + ";border:5px solid " + bColor + ";box-shadow:0 0 0 2px " + shadowColor + ";cursor:pointer;transition:all .2s";
-
-        btn.addEventListener("click", () => {
-          selectedColor = c;
-          Array.from(palette.children).forEach(b => {
-            b.style.borderColor = "transparent";
-            b.style.boxShadow = "none";
-          });
-          btn.style.borderColor = "#fff";
-          btn.style.boxShadow = "0 0 0 2px " + c;
-        });
-        palette.appendChild(btn);
-      });
-
-      document.getElementById("checkPerception").addEventListener("click", () => {
-        let correct = true;
-        for (let i = 0; i < totalCells; i++) {
-          if (targetPattern[i] !== userPattern[i]) correct = false;
-        }
-
-        if (correct) {
-          round++;
-          if (round === levels.length) {
-            finish(activityData[0], "完成全部 " + levels.length + " 關空間位置模仿");
-          } else {
-            renderRound();
-          }
-        } else {
-          document.getElementById("perceptionFeedback").textContent = "❌ 有些位置或顏色不對喔，再檢查看看。";
-        }
-      });
+      ug.appendChild(cell);
     }
-
-    renderRound();
-  }
-
-  function gameCatch(area, activityData) {
-    let hitCount = 0;
-
-    let html = '<div class="status">⭐ 找到並點擊星星。完成5次。</div>';
-    html += rules("接住星星", [
-      "先用眼睛追蹤星星。",
-      "星星會清楚顯示在遊戲區。",
-      "看到星星後點擊。",
-      "完成5次後，遊戲立即結束。"
-    ]);
-
-    html += '<div id="starStage" style="position:relative;max-width:760px;height:300px;margin:15px auto;border-radius:22px;background:linear-gradient(180deg,#213765,#11192c);border:2px solid #344568;overflow:hidden">';
-    html += '<div style="position:absolute;left:6%;top:10%;font-size:20px;opacity:.45">●</div>';
-    html += '<div style="position:absolute;right:8%;top:20%;font-size:18px;opacity:.4">●</div>';
-    html += '<button id="movingStar" type="button" style="position:absolute;left:8%;top:12%;border:0;background:transparent;font-size:58px;cursor:pointer;transition:all .55s ease">⭐</button>';
-    html += '</div>';
-
-    html += '<div id="starFeedback" class="status">請先找到星星。</div>';
-    html += '<div class="status">進度：<span id="starCount">0</span> / 5</div>';
-
-    area.innerHTML = html;
-
-    const star = document.getElementById("movingStar");
-    const positions = [
-      ["8%", "12%"],
-      ["38%", "62%"],
-      ["68%", "18%"],
-      ["78%", "65%"],
-      ["48%", "38%"]
-    ];
-
-    function applyPosition() {
-      if (hitCount < 5) {
-        star.style.left = positions[hitCount][0];
-        star.style.top = positions[hitCount][1];
-      }
-    }
-
-    applyPosition();
-
-    star.addEventListener("click", () => {
-      if (hitCount >= 5) return;
-
-      hitCount++;
-      document.getElementById("starCount").textContent = hitCount;
-
-      if (hitCount < 5) {
-        document.getElementById("starFeedback").textContent = "很好！繼續追蹤。";
-        applyPosition();
-      } else {
-        document.getElementById("starFeedback").textContent = "🎉 完成！";
-        setTimeout(() => finish(activityData[0], "接住星星完成 5 次"), 300);
-      }
+    const pal = c.q("#pal");
+    shuffle(L.colors).forEach(col => {
+      const b = btn("", "swatch" + (col === sel ? " on" : ""));
+      b.style.background = col;
+      b.setAttribute("aria-label", "顏色");
+      b.addEventListener("click", () => {
+        sel = col;
+        Array.from(pal.children).forEach(x => x.classList.remove("on"));
+        b.classList.add("on");
+      });
+      pal.appendChild(b);
+    });
+    c.q("#chk").addEventListener("click", () => {
+      if (target.every((t, i) => t === user[i])) {
+        round++;
+        if (round >= levels.length) c.finish("完成全部 " + levels.length + " 關空間位置模仿"); else show();
+      } else c.fb("fb", "❌ 有些位置或顏色不對喔，再檢查看看。");
     });
   }
+  show();
+};
 
-  function gameRhythm(area, activityData) {
-    let html = '<div class="status">🎵 音樂節拍：方塊掉落到圓圈時按按鈕。</div>';
-    html += rules("彩色大合照 (節拍版)", [
-      "方塊會從上方掉落。",
-      "當方塊剛好落入底部的對應圓圈時，按下對應顏色的按鈕。",
-      "遊戲持續 2 分鐘。"
-    ]);
-    html += '<div class="row" style="max-width:400px;margin:0 auto 8px"><b>⏱️ 剩餘時間：<span id="rhythmTime">120</span> 秒</b> <b>⭐ 得分：<span id="rhythmScore">0</span></b></div>';
-    html += '<div style="position:relative;max-width:400px;margin:0 auto;background:#1a1025;border-radius:12px;overflow:hidden;height:400px;box-shadow:inset 0 0 40px #000a">';
-    html += '<canvas id="rhythmCanvas" width="400" height="400" style="display:block;width:100%;height:100%"></canvas>';
-    html += '<div style="position:absolute;bottom:0;width:100%;display:flex;justify-content:space-around;padding-bottom:15px">';
-    html += '<button type="button" id="btn0" style="width:70px;height:70px;border-radius:50%;border:4px solid #ef4444;background:#ef444444;color:#fff;font-size:24px;cursor:pointer;touch-action:manipulation;transition:.1s">🔴</button>';
-    html += '<button type="button" id="btn1" style="width:70px;height:70px;border-radius:50%;border:4px solid #3b82f6;background:#3b82f644;color:#fff;font-size:24px;cursor:pointer;touch-action:manipulation;transition:.1s">🔵</button>';
-    html += '<button type="button" id="btn2" style="width:70px;height:70px;border-radius:50%;border:4px solid #22c55e;background:#22c55e44;color:#fff;font-size:24px;cursor:pointer;touch-action:manipulation;transition:.1s">🟢</button>';
-    html += '<button type="button" id="btn3" style="width:70px;height:70px;border-radius:50%;border:4px solid #eab308;background:#eab30844;color:#fff;font-size:24px;cursor:pointer;touch-action:manipulation;transition:.1s">🟡</button>';
-    html += '</div></div>';
+/* 7 手眼協調：L1 5 次大目標；L2 7 次；L3 9 次、目標較小且不點會自己跳走 */
+GAMES.catch = c => {
+  const N = c.v(5, 7, 9), fs = c.v(64, 50, 38);
+  const T = pick(["⭐", "🌟", "🎈", "🦋"]);
+  c.html('<div class="status">' + T + ' 找到並點擊。完成' + N + '次。</div>' +
+    rules("接住目標", ["先用眼睛追蹤目標。", "目標會清楚顯示在遊戲區。" + (c.lv === 3 ? "不點的話，目標會自己跳走。" : ""), "看到後點擊。", "完成" + N + "次後，遊戲立即結束。"]) +
+    '<div class="stage" id="st"></div><div id="fb" class="status">請先找到目標。</div><div class="status">進度：<span id="cnt">0</span> / ' + N + '</div>');
+  const star = btn(T, "star");
+  star.style.fontSize = fs + "px";
+  c.q("#st").appendChild(star);
+  let n = 0, prev = null;
+  const place = () => {
+    const p = randPos(prev, [4, 82], [6, 70], 30);
+    prev = p;
+    star.style.left = p.x + "%"; star.style.top = p.y + "%";
+  };
+  place();
+  if (c.lv === 3) c.every(() => { if (n < N) place(); }, 2400);
+  star.addEventListener("click", () => {
+    if (n >= N) return;
+    n++; c.fb("cnt", n);
+    if (n < N) { c.fb("fb", "很好！繼續追蹤。"); place(); }
+    else { c.fb("fb", "🎉 完成！"); c.finish("接住目標完成 " + N + " 次"); }
+  });
+};
 
-    area.innerHTML = html;
-
-    const c = document.getElementById("rhythmCanvas");
-    const ctx = c.getContext("2d");
-
-    let score = 0;
-    let timeLeft = 120;
-    let gameActive = true;
-    let notesArray = [];
-    let spawnTimer = null;
-    let rafId = null;
-
-    const colors = ["#ef4444", "#3b82f6", "#22c55e", "#eab308"];
-    const columns = [50, 150, 250, 350];
-    const targetHitY = 325;
-
-    function generateNote() {
-      if (!gameActive) return;
-      const colIndex = Math.floor(Math.random() * 4);
-      notesArray.push({ col: colIndex, y: -20, active: true });
-
-      const nextSpawnTime = 800 + (Math.random() * 800);
-      spawnTimer = setTimeout(generateNote, nextSpawnTime);
-    }
-
-    let previousTime = Date.now();
-
-    function updateLoop() {
-      if (!gameActive) return;
-
-      const currentTime = Date.now();
-      const deltaTime = (currentTime - previousTime) / 1000;
-      previousTime = currentTime;
-
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.lineWidth = 2;
-
-      for (let i = 0; i < 4; i++) {
-        ctx.strokeStyle = "#ffffff15";
-        ctx.beginPath();
-        ctx.moveTo(columns[i], 0);
-        ctx.lineTo(columns[i], c.height);
-        ctx.stroke();
-
-        ctx.strokeStyle = colors[i];
-        ctx.beginPath();
-        ctx.arc(columns[i], targetHitY, 35, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      const fallSpeed = 120;
-
-      notesArray.forEach(noteObj => {
-        if (noteObj.active) {
-          noteObj.y += fallSpeed * deltaTime;
-
-          ctx.fillStyle = colors[noteObj.col];
-          ctx.beginPath();
-
-          if (ctx.roundRect) {
-            ctx.roundRect(columns[noteObj.col] - 25, noteObj.y - 12, 50, 24, 6);
-          } else {
-            ctx.rect(columns[noteObj.col] - 25, noteObj.y - 12, 50, 24);
-          }
-          ctx.fill();
-
-          if (noteObj.y > c.height) {
-            noteObj.active = false;
-          }
-        }
-      });
-
-      rafId = requestAnimationFrame(updateLoop);
-    }
-
-    function processHit(colIdx) {
-      if (!gameActive) return;
-
-      const btnElement = document.getElementById("btn" + colIdx);
-      if (btnElement) {
-        btnElement.style.background = colors[colIdx];
-        setTimeout(() => {
-          if (btnElement) btnElement.style.background = colors[colIdx] + "44";
-        }, 150);
-      }
-
-      for (let i = 0; i < notesArray.length; i++) {
-        const noteItem = notesArray[i];
-        if (noteItem.active && noteItem.col === colIdx) {
-          const distance = Math.abs(noteItem.y - targetHitY);
-          if (distance < 45) {
-            noteItem.active = false;
-            score += 10;
-            const scoreEl = document.getElementById("rhythmScore");
-            if (scoreEl) scoreEl.textContent = score;
-
-            ctx.fillStyle = "#fff";
-            ctx.font = "22px Arial";
-            ctx.fillText("Perfect!", columns[colIdx] - 35, targetHitY - 50);
-            break;
-          }
-        }
-      }
-    }
-
-    document.getElementById("btn0").addEventListener("pointerdown", () => processHit(0));
-    document.getElementById("btn1").addEventListener("pointerdown", () => processHit(1));
-    document.getElementById("btn2").addEventListener("pointerdown", () => processHit(2));
-    document.getElementById("btn3").addEventListener("pointerdown", () => processHit(3));
-
-    spawnTimer = setTimeout(generateNote, 1000);
-    rafId = requestAnimationFrame(updateLoop);
-
-    const timerInterval = setInterval(() => {
-      timeLeft--;
-      const timeEl = document.getElementById("rhythmTime");
-      if (timeEl) timeEl.textContent = timeLeft;
-
-      if (timeLeft <= 0) {
-        gameActive = false;
-        clearInterval(timerInterval);
-        clearTimeout(spawnTimer);
-        if (rafId) cancelAnimationFrame(rafId);
-        finish(activityData[0], "節拍遊戲得分：" + score);
-      }
-    }, 1000);
-
-    gameCleanup = () => {
-      gameActive = false;
-      clearInterval(timerInterval);
-      clearTimeout(spawnTimer);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
+/* 8 節拍：L1 40 秒慢速；L2 60 秒；L3 75 秒快速、判定更嚴 */
+GAMES.rhythm = c => {
+  const DUR = c.v(40, 60, 75), SPEED = c.v(90, 120, 160), GAP = c.v(1000, 700, 450), WIN = c.v(55, 45, 35);
+  const W = 400, H = 360, hitY = 290;
+  const cols = [50, 150, 250, 350], colors = ["#ef4444", "#3b82f6", "#22c55e", "#eab308"], icons = ["🔴", "🔵", "🟢", "🟡"];
+  c.html('<div class="status">🎵 音樂節拍：方塊掉落到圓圈時按按鈕。</div>' +
+    rules("彩色大合照（節拍版）", ["方塊會從上方掉落。", "當方塊剛好落入圓圈時，按下下方對應顏色的按鈕。", "遊戲持續 " + DUR + " 秒。"]) +
+    '<div class="row narrow"><b>⏱️ 剩餘：<span id="tm">' + DUR + '</span> 秒</b><b>⭐ 得分：<span id="sc">0</span></b></div>' +
+    '<div class="rhythm"><canvas id="rc" width="' + W + '" height="' + H + '"></canvas><div class="rbtns" id="rb"></div></div>');
+  const x = c.q("#rc").getContext("2d");
+  let score = 0, left = DUR, over = false, lastCol = -1;
+  const notes = [], pops = [];
+  function spawn() {
+    if (over) return;
+    let col = rnd(4);
+    if (col === lastCol && Math.random() < 0.6) col = (col + 1 + rnd(3)) % 4;
+    lastCol = col;
+    notes.push({ col, y: -20 });
+    c.later(spawn, GAP + Math.random() * GAP * 0.9);
   }
-
-  function gameDexterity(area, activityData) {
-    let placedCount = 0;
-    let activeDragIndex = null;
-
-    const items = [
-      ["🔴", "#ef4444"],
-      ["🔵", "#3b82f6"],
-      ["🟢", "#22c55e"],
-      ["🟡", "#eab308"],
-      ["🟣", "#a855f7"]
-    ];
-    const shapes = ["⬟", "◆", "⬢", "★", "♥"];
-
-    let html = '<div class="status">把彩色小圓球拖到相同顏色的圖形。</div>';
-    html += rules("小珠找家", [
-      "不需要閱讀顏色名稱，只看顏色。",
-      "把每個彩色圓球拖到相同顏色的目標圖形。",
-      "5個顏色全部配對後，遊戲立即結束。"
-    ]);
-
-    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:760px;margin:18px auto">';
-
-    html += '<div class="card" style="background:#f8fafc">';
-    html += '<h3 style="margin:0 0 12px;color:#333">🔵 彩色小圓球</h3>';
-    html += '<div id="dragItems" style="display:grid;grid-template-columns:repeat(5,1fr);gap:9px"></div>';
-    html += '</div>';
-
-    html += '<div class="card" style="background:#f8fafc">';
-    html += '<h3 style="margin:0 0 12px;color:#333">🎯 目標圖形</h3>';
-    html += '<div id="dropTargets" style="display:grid;grid-template-columns:repeat(5,1fr);gap:9px"></div>';
-    html += '</div>';
-
-    html += '</div>';
-    html += '<div id="dragFeedback" class="status">完成：0 / 5</div>';
-
-    area.innerHTML = html;
-
-    const itemsBox = document.getElementById("dragItems");
-    const targetsBox = document.getElementById("dropTargets");
-
-    function processPlacement(sourceIndex, targetIndex, targetElement) {
-      if (sourceIndex !== targetIndex) {
-        targetElement.style.animation = "shake .25s";
-        setTimeout(() => { targetElement.style.animation = ""; }, 260);
-        document.getElementById("dragFeedback").textContent = "再看看顏色。";
-        return;
-      }
-
-      if (targetElement.dataset.done === "1") return;
-
-      const beadElement = itemsBox.querySelector('[data-color="' + sourceIndex + '"]');
-      if (!beadElement || beadElement.disabled) return;
-
-      beadElement.disabled = true;
-      beadElement.style.opacity = ".2";
-
-      targetElement.dataset.done = "1";
-      targetElement.style.borderStyle = "solid";
-      targetElement.style.background = "#f1f5f9";
-      targetElement.textContent = "✓";
-
-      placedCount++;
-      activeDragIndex = null;
-
-      document.getElementById("dragFeedback").textContent = "完成：" + placedCount + " / 5";
-
-      if (placedCount >= 5) {
-        setTimeout(() => finish(activityData[0], "完成 5 色小珠配對"), 300);
-      }
-    }
-
-    items.forEach((itemTuple, i) => {
-      const color = itemTuple[1];
-
-      const bead = document.createElement("button");
-      bead.type = "button";
-      bead.draggable = true;
-      bead.dataset.color = i;
-      bead.textContent = "●";
-      bead.style.cssText = "height:66px;border:0;border-radius:50%;background:" + color + ";color:white;font-size:38px;cursor:grab;box-shadow:0 6px 14px #0002";
-
-      bead.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", String(i)));
-      bead.addEventListener("pointerdown", () => { activeDragIndex = i; });
-      itemsBox.appendChild(bead);
-
-      const targetDiv = document.createElement("div");
-      targetDiv.dataset.color = i;
-      targetDiv.style.cssText = "height:66px;border:4px dashed " + color + ";border-radius:18px;background:white;color:" + color + ";display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;cursor:pointer";
-      targetDiv.textContent = shapes[i];
-
-      targetDiv.addEventListener("dragover", e => e.preventDefault());
-
-      targetDiv.addEventListener("drop", e => {
-        e.preventDefault();
-        const droppedIndex = Number(e.dataTransfer.getData("text/plain"));
-        processPlacement(droppedIndex, i, targetDiv);
-      });
-
-      targetDiv.addEventListener("click", () => {
-        if (activeDragIndex !== null) {
-          processPlacement(activeDragIndex, i, targetDiv);
-        }
-      });
-
-      targetsBox.appendChild(targetDiv);
-    });
-  }
-
-  function gameFinger(area, activityData) {
-    let tappedCount = 0;
-
-    const foods = [
-      ["🍎", "蘋果"],
-      ["🍌", "香蕉"],
-      ["🍇", "提子"],
-      ["🍓", "士多啤梨"],
-      ["🥕", "紅蘿蔔"],
-      ["🍪", "曲奇"],
-      ["🍉", "西瓜"],
-      ["🍐", "梨"]
-    ];
-
-    let html = '<div class="status">用一隻手指點一下食物。</div>';
-    html += rules("單指點擊", [
-      "一次點一個食物。",
-      "每個食物只算一次。",
-      "完成8個食物後，遊戲立即結束。"
-    ]);
-    html += '<div class="foodgrid" id="foodGrid" style="grid-template-columns:repeat(4,1fr);gap:7px;max-width:430px"></div>';
-    html += '<div class="status">已點：<span id="foodCount">0</span> / 8</div>';
-
-    area.innerHTML = html;
-
-    const grid = document.getElementById("foodGrid");
-
-    foods.forEach((foodTuple) => {
-      const emoji = foodTuple[0];
-      const name = foodTuple[1];
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "food";
-      btn.style.cssText = "height:72px;min-height:0;aspect-ratio:auto;font-size:28px;padding:4px";
-      btn.innerHTML = '<div>' + emoji + '</div><div style="font-size:11px;font-weight:800;color:#536078">' + name + '</div>';
-
-      btn.addEventListener("click", () => {
-        if (btn.classList.contains("done")) return;
-
-        btn.classList.add("done");
-        tappedCount++;
-        document.getElementById("foodCount").textContent = tappedCount;
-
-        if (tappedCount >= 8) {
-          setTimeout(() => finish(activityData[0], "完成 8 個食物單指點擊"), 300);
-        }
-      });
-
-      grid.appendChild(btn);
-    });
-  }
-
-  function gameDifference(area, activityData) {
-    let numFound = 0;
-    let remainingLives = 3;
-    let isInteractionLocked = false;
-    let currentLevel = 1;
-
-    const diffsLevel1 = [{ x: 15, y: 18 }, { x: 85, y: 18 }, { x: 20, y: 73 }, { x: 55, y: 71 }, { x: 84, y: 73 }];
-    const diffsLevel2 = [{ x: 12, y: 20 }, { x: 88, y: 25 }, { x: 45, y: 60 }, { x: 75, y: 80 }, { x: 25, y: 75 }];
-    let currentDifferences = [];
-
-    function getScene1Html(isRight) {
-      let h = '<div class="diff-scene" style="height:300px;position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(#a9e1ff 0 61%,#9fda83 61%);cursor:crosshair;touch-action:manipulation">';
-      h += '<div style="position:absolute;left:12%;top:10%;font-size:42px">' + (isRight ? "🌙" : "☀️") + '</div>';
-      h += '<div style="position:absolute;right:12%;top:13%;font-size:33px">' + (isRight ? "☁️" : "🌤️") + '</div>';
-      h += '<div style="position:absolute;left:16%;bottom:9%;font-size:68px">' + (isRight ? "🏡" : "🏠") + '</div>';
-      h += '<div style="position:absolute;left:52%;bottom:13%;font-size:60px">' + (isRight ? "🌲" : "🌳") + '</div>';
-      h += '<div style="position:absolute;right:12%;bottom:11%;font-size:54px">' + (isRight ? "🚌" : "🚗") + '</div>';
-      h += '</div>';
-      return h;
-    }
-
-    function getScene2Html(isRight) {
-      let h = '<div class="diff-scene" style="height:300px;position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(#1e1e3f 0 70%,#4b5320 70%);cursor:crosshair;touch-action:manipulation">';
-      h += '<div style="position:absolute;left:10%;top:15%;font-size:42px">' + (isRight ? "⭐" : "🌟") + '</div>';
-      h += '<div style="position:absolute;right:10%;top:20%;font-size:33px">' + (isRight ? "🛸" : "🚀") + '</div>';
-      h += '<div style="position:absolute;left:40%;bottom:35%;font-size:60px">' + (isRight ? "🌎" : "🌍") + '</div>';
-      h += '<div style="position:absolute;right:20%;bottom:10%;font-size:54px">' + (isRight ? "👾" : "👽") + '</div>';
-      h += '<div style="position:absolute;left:20%;bottom:15%;font-size:68px">' + (isRight ? "⛺" : "🏕️") + '</div>';
-      h += '</div>';
-      return h;
-    }
-
-    function initializeDifferenceLevel() {
-      numFound = 0;
-      remainingLives = 3;
-      isInteractionLocked = false;
-
-      let sourceArray = (currentLevel === 1) ? diffsLevel1 : diffsLevel2;
-      currentDifferences = sourceArray.map(d => ({ x: d.x, y: d.y, found: false }));
-
-      let html = '<div class="status">🕵️ 找出兩張相似圖片的 5 個不同之處。</div>';
-      html += rules("偵探找不同", [
-        "比較左、右兩張圖片。",
-        "直接點按不同的位置附近。",
-        "找到全部 5 個不同之處才會完成本關。",
-        "共有 2 關。"
-      ]);
-
-      html += '<div class="row" style="max-width:900px;margin:10px auto">';
-      html += '<b id="lifeDisplay" style="font-size:20px">生命：❤️❤️❤️</b>';
-      html += '<b id="diffCount">第 ' + currentLevel + ' 關 - 找到：0 / 5</b>';
-      html += '</div>';
-
-      html += '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:900px;margin:0 auto">';
-      html += '<div class="card" style="padding:9px;background:#eef6ff"><b style="color:#315a9e">圖片 A</b>' + (currentLevel === 1 ? getScene1Html(false) : getScene2Html(false)) + '</div>';
-      html += '<div class="card" style="padding:9px;background:#fff2f7"><b style="color:#9b416b">圖片 B</b>' + (currentLevel === 1 ? getScene1Html(true) : getScene2Html(true)) + '</div>';
-      html += '</div>';
-
-      html += '<div id="diffFeedback" class="status">仔細比較，再點按不同的位置。</div>';
-
-      area.innerHTML = html;
-
-      const allScenes = Array.from(area.querySelectorAll(".diff-scene"));
-      allScenes.forEach(scene => {
-        scene.addEventListener("pointerdown", e => handleSceneClick(e, scene, allScenes));
-      });
-    }
-
-    function renderFoundMarker(sceneElement, pointInfo) {
-      const markSpan = document.createElement("span");
-      markSpan.textContent = "✓";
-      markSpan.style.cssText = "position:absolute;left:" + pointInfo.x + "%;top:" + pointInfo.y + "%;transform:translate(-50%,-50%);width:52px;height:52px;border:4px solid #16a34a;border-radius:50%;background:#dcfce799;color:#15803d;font-weight:900;font-size:28px;display:grid;place-items:center;pointer-events:none";
-      sceneElement.appendChild(markSpan);
-    }
-
-    function handleSceneClick(eventObj, currentScene, allScenesArray) {
-      if (isInteractionLocked) return;
-
-      const rect = currentScene.getBoundingClientRect();
-      const percentX = ((eventObj.clientX - rect.left) / rect.width) * 100;
-      const percentY = ((eventObj.clientY - rect.top) / rect.height) * 100;
-
-      let matchedPoint = null;
-      for (let i = 0; i < currentDifferences.length; i++) {
-        const point = currentDifferences[i];
-        if (!point.found) {
-          const distance = Math.hypot(point.x - percentX, point.y - percentY);
-          if (distance < 16) {
-            matchedPoint = point;
-            break;
-          }
-        }
-      }
-
-      if (matchedPoint) {
-        matchedPoint.found = true;
-        numFound++;
-
-        allScenesArray.forEach(s => renderFoundMarker(s, matchedPoint));
-
-        document.getElementById("diffCount").textContent = "第 " + currentLevel + " 關 - 找到：" + numFound + " / 5";
-        document.getElementById("diffFeedback").textContent = "✅ 找到了！繼續找其他不同。";
-
-        if (numFound === 5) {
-          isInteractionLocked = true;
-          if (currentLevel === 1) {
-            document.getElementById("diffFeedback").textContent = "🎉 第一關完成！準備進入第二關。";
-            setTimeout(() => {
-              currentLevel = 2;
-              initializeDifferenceLevel();
-            }, 1500);
-          } else {
-            document.getElementById("diffFeedback").textContent = "🎉 全部完成！";
-            setTimeout(() => finish(activityData[0], "完成 2 關找不同挑戰"), 800);
-          }
-        }
-      } else {
-        remainingLives--;
-
-        let heartsText = "";
-        for (let i = 0; i < remainingLives; i++) heartsText += "❤️";
-        if (remainingLives <= 0) heartsText = "💔";
-
-        document.getElementById("lifeDisplay").textContent = "生命：" + heartsText;
-
-        if (remainingLives > 0) {
-          document.getElementById("diffFeedback").textContent = "再看清楚一點，剩下 " + remainingLives + " 格生命。";
-        } else {
-          document.getElementById("diffFeedback").textContent = "💔 生命用完，這關重新開始。";
-          isInteractionLocked = true;
-          setTimeout(() => initializeDifferenceLevel(), 1000);
-        }
-      }
-    }
-
-    initializeDifferenceLevel();
-  }
-
-  function gameSequence(area, activityData) {
-    let roundIndex = 0;
-    let answerSequence = [];
-    let userStep = 0;
-    let activeTimers = [];
-
-    const maxRounds = 10;
-
-    let html = '<div class="status">先看機器人按鈕亮起的順序，然後按回相同順序。</div>';
-    html += rules("機器人按鈕", [
-      "按鈕會逐一亮起，請先用眼睛記住。",
-      "燈光熄滅後才可以作答。",
-      "答錯會重新觀看同一輪。",
-      "共 " + maxRounds + " 關，難度慢慢升級。"
-    ]);
-
-    html += '<div class="sequence" id="sq" style="max-width:440px"></div>';
-    html += '<div id="robotFeedback" class="status">準備中…</div>';
-    html += '<div class="status">第 <span id="robotRound">1</span> / ' + maxRounds + ' 關</div>';
-
-    area.innerHTML = html;
-
-    const sequenceGrid = document.getElementById("sq");
-    const padColors = ["#ef4444", "#22c55e", "#eab308", "#3b82f6"];
-    const padIcons = ["🔴", "🟢", "🟡", "🔵"];
-    let btnElements = [];
-
+  c.later(spawn, 800);
+  let prev = performance.now(), raf = 0;
+  function loop(t) {
+    if (c.dead) return;
+    const dt = Math.min(0.05, (t - prev) / 1000); prev = t;
+    x.clearRect(0, 0, W, H);
+    x.lineWidth = 2;
     for (let i = 0; i < 4; i++) {
-      const padBtn = document.createElement("button");
-      padBtn.type = "button";
-      padBtn.textContent = padIcons[i];
-      padBtn.style.background = "#26334e";
-      padBtn.disabled = true;
-
-      padBtn.addEventListener("click", () => processSequencePress(i));
-      sequenceGrid.appendChild(padBtn);
-      btnElements.push(padBtn);
+      x.strokeStyle = "rgba(255,255,255,.12)"; x.beginPath(); x.moveTo(cols[i], 0); x.lineTo(cols[i], H); x.stroke();
+      x.strokeStyle = colors[i]; x.beginPath(); x.arc(cols[i], hitY, 35, 0, Math.PI * 2); x.stroke();
     }
-
-    function triggerRound() {
-      const lengthOfSeq = 2 + Math.floor(roundIndex / 2);
-      answerSequence = [];
-      for (let i = 0; i < lengthOfSeq; i++) {
-        answerSequence.push(Math.floor(Math.random() * 4));
-      }
-
-      userStep = 0;
-
-      btnElements.forEach(b => {
-        b.disabled = true;
-        b.style.background = "#26334e";
-        b.style.boxShadow = "none";
-      });
-
-      document.getElementById("robotRound").textContent = (roundIndex + 1);
-      document.getElementById("robotFeedback").textContent = "👀 請看清楚亮起的順序。";
-
-      answerSequence.forEach((btnIndex, idx) => {
-        const delay = 500 + (idx * 800);
-        activeTimers.push(setTimeout(() => showFlash(btnIndex), delay));
-      });
-
-      const unlockDelay = 650 + (answerSequence.length * 800);
-      activeTimers.push(setTimeout(() => {
-        btnElements.forEach(b => { b.disabled = false; });
-        document.getElementById("robotFeedback").textContent = "現在請按回相同順序。";
-      }, unlockDelay));
+    for (let i = notes.length - 1; i >= 0; i--) {
+      const n = notes[i];
+      n.y += SPEED * dt;
+      if (n.y > H + 30) { notes.splice(i, 1); continue; }
+      x.fillStyle = colors[n.col];
+      x.fillRect(cols[n.col] - 25, n.y - 12, 50, 24);
     }
-
-    function showFlash(btnIndex) {
-      const padBtn = btnElements[btnIndex];
-      const color = padColors[btnIndex];
-
-      padBtn.style.background = color;
-      padBtn.style.boxShadow = "0 0 0 6px " + color + "66, 0 0 28px " + color;
-
-      activeTimers.push(setTimeout(() => {
-        padBtn.style.background = "#26334e";
-        padBtn.style.boxShadow = "none";
-      }, 500));
+    for (let i = pops.length - 1; i >= 0; i--) {
+      const p = pops[i];
+      p.life -= dt; p.y -= 30 * dt;
+      if (p.life <= 0) { pops.splice(i, 1); continue; }
+      x.globalAlpha = Math.min(1, p.life * 2);
+      x.fillStyle = "#fff"; x.font = "bold 22px sans-serif"; x.textAlign = "center";
+      x.fillText("Perfect!", p.x, p.y);
+      x.globalAlpha = 1;
     }
-
-    function processSequencePress(btnIndex) {
-      if (btnIndex !== answerSequence[userStep]) {
-        document.getElementById("robotFeedback").textContent = "再看一次這個順序。";
-        btnElements.forEach(b => { b.disabled = true; });
-        activeTimers.push(setTimeout(triggerRound, 650));
-        return;
-      }
-
-      const padBtn = btnElements[btnIndex];
-      padBtn.style.background = padColors[btnIndex];
-      userStep++;
-
-      if (userStep === answerSequence.length) {
-        roundIndex++;
-        if (roundIndex >= maxRounds) {
-          setTimeout(() => finish(activityData[0], "完成全部 " + maxRounds + " 關序列記憶"), 300);
-        } else {
-          document.getElementById("robotFeedback").textContent = "✅ 正確！下一關準備中。";
-          activeTimers.push(setTimeout(triggerRound, 650));
-        }
-      }
-    }
-
-    triggerRound();
-
-    gameCleanup = () => {
-      activeTimers.forEach(t => clearTimeout(t));
-    };
+    raf = requestAnimationFrame(loop);
   }
-
-  function gameBilateral(area, activityData) {
-    let roundIdx = 0;
-    let currentStep = 0;
-    const maxRounds = 4;
-    let targetSequence = [];
-    let roundTimer = null;
-
-    function initializeBilateralRound() {
-      targetSequence = [];
-      for (let i = 0; i < 4; i++) {
-        targetSequence.push(Math.random() < 0.5 ? 0 : 1);
-      }
-
-      currentStep = 0;
-
-      let html = '<div class="status">👐 左手按紅色，右手按藍色。</div>';
-      html += rules("左右小路", [
-        "左手代表紅色 🔴。",
-        "右手代表藍色 🔵。",
-        "每一關會出現4個顏色組合。",
-        "請按照畫面由上至下的順序，使用對應的手指按顏色。",
-        "完成4關後，遊戲立即結束。"
-      ]);
-
-      html += '<div class="pill">第 ' + (roundIdx + 1) + ' / ' + maxRounds + ' 關</div>';
-      html += '<div id="combo" style="display:flex;justify-content:center;gap:10px;margin:16px 0;flex-wrap:wrap"></div>';
-      html += '<div id="handPrompt" class="status">下一步：準備</div>';
-
-      html += '<div style="display:flex;justify-content:center;gap:22px;max-width:520px;margin:18px auto">';
-      html += '<button type="button" id="redHand" style="width:150px;height:130px;border:0;border-radius:22px;background:#ef4444;color:#fff;font-size:26px;font-weight:900;cursor:pointer">🔴<br>左手</button>';
-      html += '<button type="button" id="blueHand" style="width:150px;height:130px;border:0;border-radius:22px;background:#3b82f6;color:#fff;font-size:26px;font-weight:900;cursor:pointer">🔵<br>右手</button>';
-      html += '</div>';
-
-      html += '<div class="status">本關進度：<span id="biStep">0</span> / 4</div>';
-
-      area.innerHTML = html;
-
-      const comboContainer = document.getElementById("combo");
-
-      targetSequence.forEach((val, i) => {
-        const sSpan = document.createElement("span");
-        sSpan.textContent = (val === 0) ? "🔴" : "🔵";
-        sSpan.style.cssText = "font-size:38px;padding:8px 12px;border-radius:15px;background:#f5f6fa;opacity:.65";
-        sSpan.dataset.i = i;
-        comboContainer.appendChild(sSpan);
-      });
-
-      updateHandPrompt();
-
-      function processHandPress(handSide) {
-        if (currentStep >= 4) return;
-        if (handSide !== targetSequence[currentStep]) {
-          const errText = (handSide === 0) ? "❌ 這一步要用右手按藍色。" : "❌ 這一步要用左手按紅色。";
-          document.getElementById("handPrompt").textContent = errText;
-          return;
-        }
-
-        const targetSpan = comboContainer.children[currentStep];
-        targetSpan.style.opacity = "1";
-        targetSpan.style.transform = "scale(1.15)";
-        targetSpan.textContent = "✅";
-
-        currentStep++;
-        document.getElementById("biStep").textContent = currentStep;
-
-        if (currentStep >= 4) {
-          roundIdx++;
-          if (roundIdx >= maxRounds) {
-            roundTimer = setTimeout(() => finish(activityData[0], "完成全部 " + maxRounds + " 關雙側協調"), 400);
-          } else {
-            document.getElementById("handPrompt").textContent = "✅ 關卡完成！下一關。";
-            roundTimer = setTimeout(initializeBilateralRound, 700);
-          }
-        } else {
-          updateHandPrompt();
-        }
-      }
-
-      document.getElementById("redHand").addEventListener("click", () => processHandPress(0));
-      document.getElementById("blueHand").addEventListener("click", () => processHandPress(1));
-    }
-
-    function updateHandPrompt() {
-      const sideText = (targetSequence[currentStep] === 0) ? "左手 🔴" : "右手 🔵";
-      document.getElementById("handPrompt").textContent = "下一步：用" + sideText;
-    }
-
-    initializeBilateralRound();
-    gameCleanup = () => {
-      if (roundTimer) clearTimeout(roundTimer);
-    };
+  raf = requestAnimationFrame(loop);
+  c.onStop(() => cancelAnimationFrame(raf));
+  function hit(i, b) {
+    if (over) return;
+    b.classList.add("lit");
+    setTimeout(() => b.classList.remove("lit"), 150);
+    let best = -1, bd = 1e9;
+    notes.forEach((n, k) => { if (n.col === i) { const d = Math.abs(n.y - hitY); if (d < WIN && d < bd) { bd = d; best = k; } } });
+    if (best >= 0) { notes.splice(best, 1); score += 10; c.fb("sc", score); pops.push({ x: cols[i], y: hitY - 45, life: 0.7 }); }
   }
+  const rb = c.q("#rb");
+  icons.forEach((ic, i) => {
+    const b = btn(ic, "rbtn");
+    b.style.borderColor = colors[i];
+    b.addEventListener("pointerdown", e => { e.preventDefault(); hit(i, b); });
+    rb.appendChild(b);
+  });
+  c.every(() => {
+    left--; c.fb("tm", Math.max(0, left));
+    if (left <= 0 && !over) { over = true; c.finish("節拍遊戲得分：" + score); }
+  }, 1000);
+};
 
-  function gamePlanning(area, activityData) {
-    const levelDescriptions = [
-      ["伸高高", "雙手向上伸直", "🙆", "像機械人一樣雙手伸高，停住 3 秒。"],
-      ["飛機手", "雙手平舉張開", "🙅", "雙手張開像飛機，慢慢數 3 下。"],
-      ["機械人深蹲", "雙手向前、屈膝", "🧎", "雙手向前，慢慢蹲下再站起。"],
-      ["左右轉轉", "雙手叉腰、向左右轉", "🕺", "身體向左、向右各轉一次。"]
-    ];
-    let currentLevel = 0;
-
-    function renderPlanningLevel() {
-      const currentData = levelDescriptions[currentLevel];
-
-      let html = '<div class="status">🤖 模仿三個機械人動作，完成後由學童自行按按鈕。</div>';
-      html += rules("機器人組裝／動作模仿", [
-        "先看清楚 3 幅機械人示範圖。",
-        "跟著做相同動作；家長可協助確認安全及姿勢。",
-        "完成三個動作後才按『我完成了』。",
-        "共有 4 關。"
-      ]);
-
-      html += '<div class="pill">第 ' + (currentLevel + 1) + ' / 4 關：' + currentData[0] + '</div>';
-
-      html += '<div class="cards" style="margin-top:14px">';
-      for (let i = 0; i < 3; i++) {
-        html += '<div class="card" style="text-align:center">';
-        html += '<div style="font-size:68px;filter:hue-rotate(' + (i * 45) + 'deg)">' + currentData[2] + '</div>';
-        html += '<b style="color:var(--ink)">動作 ' + (i + 1) + '</b>';
-        html += '<div class="muted" style="margin-top:6px">' + currentData[1] + '</div>';
-        html += '</div>';
-      }
-      html += '</div>';
-
-      html += '<div class="note" style="margin:16px auto;max-width:650px; color:var(--ink)">🎯 ' + currentData[3] + '</div>';
-
-      const btnIcon = (currentLevel === 3) ? "🎉" : "▶";
-      html += '<button class="btn" type="button" id="robotComplete" style="display:block;margin:auto;min-width:220px">我完成了 ' + btnIcon + '</button>';
-
-      area.innerHTML = html;
-
-      document.getElementById("robotComplete").addEventListener("click", () => {
-        currentLevel++;
-        if (currentLevel === 4) {
-          finish(activityData[0], "完成 4 關動作模仿");
-        } else {
-          renderPlanningLevel();
-        }
-      });
-    }
-
-    renderPlanningLevel();
-  }
-
-  function gameMaze(area, activityData) {
-    let mazeHealth = 3;
-    let isTracing = false;
-    let isMazeFinished = false;
-    let resetTimer = null;
-
-    const mazeLayout = [
-      "#############",
-      "#S          #",
-      "########### #",
-      "#           #",
-      "# ###########",
-      "#          E#",
-      "#############"
-    ];
-
-    const mazeCols = 13;
-    const mazeRows = 7;
-    const cellSize = 50;
-
-    let html = '<div class="status">🧭 從入口走到出口，不要碰牆。</div>';
-    html += rules("迷宮小探險", [
-      "由綠色入口 🟢 開始。",
-      "用手指沿著白色通道畫路線。",
-      "碰到藍色牆壁會失去1點生命。",
-      "共有3點生命。生命用完要重新開始。",
-      "成功走到終點 🏁 後完成遊戲。"
-    ]);
-
-    html += '<div class="row" style="max-width:720px;margin:0 auto 8px">';
-    html += '<b>❤️ 生命：<span id="mazeHealth">3</span> / 3</b>';
-    html += '<span class="pill" style="font-size:15px">🟢 入口 → <b>🏁 出口</b></span>';
-    html += '</div>';
-
-    html += '<canvas id="mazeCanvas" width="650" height="350" style="display:block;width:100%;max-width:760px;height:auto;margin:10px auto;border-radius:20px;border:4px solid #31446a;background:#0d1630;touch-action:none"></canvas>';
-    html += '<div id="mazeFeedback" class="status">從 🟢 入口開始。</div>';
-    html += '<button type="button" class="btn secondary" id="mazeReset">重新開始</button>';
-
-    area.innerHTML = html;
-
-    const mCanvas = document.getElementById("mazeCanvas");
-    const mCtx = mCanvas.getContext("2d");
-
-    function drawMazeGraphics() {
-      mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
-      for (let y = 0; y < mazeRows; y++) {
-        for (let x = 0; x < mazeCols; x++) {
-          const char = mazeLayout[y][x];
-
-          mCtx.fillStyle = (char === "#") ? "#315384" : "#fff";
-          mCtx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
-
-          mCtx.strokeStyle = "#cbd5e1";
-          mCtx.strokeRect(x * cellSize, y * cellSize, cellSize, cellSize);
-
-          if (char === "S") {
-            mCtx.font = "28px sans-serif";
-            mCtx.textAlign = "center";
-            mCtx.textBaseline = "middle";
-            mCtx.fillText("🟢", (x * cellSize) + 25, (y * cellSize) + 25);
-          }
-          if (char === "E") {
-            mCtx.font = "30px sans-serif";
-            mCtx.textAlign = "center";
-            mCtx.textBaseline = "middle";
-            mCtx.fillText("🏁", (x * cellSize) + 25, (y * cellSize) + 25);
-          }
-        }
-      }
-    }
-
-    drawMazeGraphics();
-
-    function resetMazeGame() {
-      mazeHealth = 3;
-      isTracing = false;
-      isMazeFinished = false;
-      const hpEl = document.getElementById("mazeHealth");
-      const fbEl = document.getElementById("mazeFeedback");
-      if (hpEl) hpEl.textContent = mazeHealth;
-      if (fbEl) fbEl.textContent = "從 🟢 入口開始。";
-      drawMazeGraphics();
-    }
-
-    function getCanvasPoint(evt) {
-      const rect = mCanvas.getBoundingClientRect();
-      return {
-        x: (evt.clientX - rect.left) * (mCanvas.width / rect.width),
-        y: (evt.clientY - rect.top) * (mCanvas.height / rect.height)
-      };
-    }
-
-    function getCellAtPoint(pt) {
-      return {
-        x: Math.floor(pt.x / cellSize),
-        y: Math.floor(pt.y / cellSize)
-      };
-    }
-
-    function checkIsWall(pt) {
-      const cellPt = getCellAtPoint(pt);
-      if (cellPt.x < 0 || cellPt.x >= mazeCols) return true;
-      if (cellPt.y < 0 || cellPt.y >= mazeRows) return true;
-      return mazeLayout[cellPt.y][cellPt.x] === "#";
-    }
-
-    function checkIsExit(pt) {
-      const cellPt = getCellAtPoint(pt);
-      return (cellPt.x === 11 && cellPt.y === 5);
-    }
-
-    function triggerMazeLose() {
-      mazeHealth--;
-      const hpEl = document.getElementById("mazeHealth");
-      const fbEl = document.getElementById("mazeFeedback");
-      if (hpEl) hpEl.textContent = mazeHealth;
-      isTracing = false;
-      drawMazeGraphics();
-
-      if (mazeHealth <= 0) {
-        if (fbEl) fbEl.textContent = "💔 生命用完，請重新開始。";
-        resetTimer = setTimeout(resetMazeGame, 700);
-      } else {
-        if (fbEl) fbEl.textContent = "💥 撞牆！失去1點生命。";
-      }
-    }
-
-    mCanvas.addEventListener("pointerdown", evt => {
-      if (isMazeFinished) return;
-      const pt = getCanvasPoint(evt);
-      const cellPt = getCellAtPoint(pt);
-
-      if (cellPt.x === 1 && cellPt.y === 1 && !checkIsWall(pt)) {
-        isTracing = true;
-        mCtx.beginPath();
-        mCtx.moveTo(pt.x, pt.y);
-        document.getElementById("mazeFeedback").textContent = "很好！沿著白色通道走。";
-      } else {
-        document.getElementById("mazeFeedback").textContent = "請從 🟢 入口開始。";
-      }
+/* 9 手指獨立：L1 6 個；L2 8 個；L3 10 個且要按提示次序點 */
+GAMES.finger = c => {
+  const pool = [["🍎", "蘋果"], ["🍌", "香蕉"], ["🍇", "提子"], ["🍓", "士多啤梨"], ["🥕", "紅蘿蔔"], ["🍪", "曲奇"], ["🍉", "西瓜"], ["🍐", "梨"], ["🍊", "橙"], ["🍒", "車厘子"], ["🌽", "粟米"], ["🍞", "麵包"]];
+  const N = c.v(6, 8, 10), cols = c.v(3, 4, 5), ordered = c.lv === 3;
+  const foods = sample(pool, N);
+  const seq = shuffle(foods);
+  c.html('<div class="status">用一隻手指點一下食物。</div>' +
+    rules("單指點擊", ["一次點一個食物。", ordered ? "按上方提示的食物，一個接一個點。" : "每個食物只算一次。", "完成" + N + "個食物後，遊戲立即結束。"]) +
+    (ordered ? '<div class="status big-emoji" id="fp"></div>' : '') +
+    '<div class="cgrid" style="--cols:' + cols + ';--mw:' + (cols * 110) + 'px" id="g"></div><div class="status">已點：<span id="cnt">0</span> / ' + N + '</div>');
+  let n = 0;
+  const showNext = () => { const e = c.q("#fp"); if (e && seq[n]) e.textContent = "請點：" + seq[n][0] + " " + seq[n][1]; };
+  showNext();
+  foods.forEach(f => {
+    const b = btn("", "cell light food-btn");
+    b.innerHTML = '<span>' + f[0] + '</span><small>' + f[1] + '</small>';
+    b.addEventListener("click", () => {
+      if (b.classList.contains("faded")) return;
+      if (ordered && seq[n] !== f) { flash(b); return; }
+      b.classList.add("faded"); n++; c.fb("cnt", n);
+      if (n >= N) c.finish("完成 " + N + " 個食物單指點擊"); else showNext();
     });
+    c.q("#g").appendChild(b);
+  });
+};
 
-    mCanvas.addEventListener("pointermove", evt => {
-      if (!isTracing || isMazeFinished) return;
+/* 10 手指靈巧：3 / 4 / 5 組配對 */
+GAMES.dexterity = c => {
+  const N = c.v(3, 4, 5);
+  const cl = shuffle(["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7", "#f97316", "#ec4899"]).slice(0, N);
+  const shapes = shuffle(["⬟", "◆", "⬢", "★", "♥", "▲", "●"]).slice(0, N);
+  c.html('<div class="status">把彩色小圓球拖（或先點圓球，再點目標）到相同顏色的圖形。</div>' +
+    rules("小珠找家", ["不需要閱讀顏色名稱，只看顏色。", "把每個彩色圓球拖到相同顏色的目標圖形；也可以先點圓球，再點目標。", N + "個顏色全部配對後，遊戲立即結束。"]) +
+    '<div class="two pair"><div class="card"><h3>🔵 彩色小圓球</h3><div class="five" style="grid-template-columns:repeat(' + Math.min(N, 5) + ',1fr)" id="beads"></div></div><div class="card"><h3>🎯 目標圖形</h3><div class="five" style="grid-template-columns:repeat(' + Math.min(N, 5) + ',1fr)" id="slots"></div></div></div>' +
+    '<div id="fb" class="status">完成：0 / ' + N + '</div>');
+  const beads = [], slots = [];
+  let sel = null, placed = 0;
+  function put(src, dst) {
+    if (slots[dst].dataset.done) return;
+    if (src !== dst) { flash(slots[dst]); c.fb("fb", "再看看顏色。"); return; }
+    beads[src].disabled = true; beads[src].classList.remove("sel"); beads[src].style.opacity = ".2";
+    slots[dst].dataset.done = "1"; slots[dst].textContent = "✓"; slots[dst].classList.add("filled");
+    sel = null; placed++;
+    c.fb("fb", "完成：" + placed + " / " + N);
+    if (placed >= N) c.finish("完成 " + N + " 色小珠配對");
+  }
+  const mkBead = i => {
+    const b = btn("●", "bead");
+    b.style.background = cl[i]; b.draggable = true;
+    b.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", String(i)));
+    b.addEventListener("click", () => { beads.forEach(x => x.classList.remove("sel")); sel = i; b.classList.add("sel"); });
+    beads[i] = b;
+    return b;
+  };
+  const mkSlot = i => {
+    const s = document.createElement("div");
+    s.className = "slot"; s.textContent = shapes[i]; s.style.borderColor = cl[i]; s.style.color = cl[i];
+    s.addEventListener("dragover", e => e.preventDefault());
+    s.addEventListener("drop", e => { e.preventDefault(); put(Number(e.dataTransfer.getData("text/plain")), i); });
+    s.addEventListener("click", () => { if (sel !== null) put(sel, i); });
+    slots[i] = s;
+    return s;
+  };
+  const idx = Array.from({ length: N }, (_, i) => i);
+  shuffle(idx).forEach(i => c.q("#beads").appendChild(mkBead(i)));
+  shuffle(idx).forEach(i => c.q("#slots").appendChild(mkSlot(i)));
+};
 
-      const pt = getCanvasPoint(evt);
-      if (checkIsWall(pt)) {
-        triggerMazeLose();
-        return;
-      }
-
-      mCtx.lineTo(pt.x, pt.y);
-      mCtx.strokeStyle = "#ff7a00";
-      mCtx.lineWidth = 8;
-      mCtx.lineCap = "round";
-      mCtx.stroke();
-
-      if (checkIsExit(pt)) {
-        isMazeFinished = true;
-        isTracing = false;
-        document.getElementById("mazeFeedback").textContent = "🎉 成功找到 🏁 出口！";
-        setTimeout(() => finish(activityData[0], "成功通過迷宮"), 350);
-      }
+/* 11 找不同：L1 1 關 3 處、5 條命；L2 2 關 4 處；L3 2 關 5 處、2 條命、判定更嚴 */
+GAMES.difference = c => {
+  const pool = [
+    { bg: "linear-gradient(#a9e1ff 0 61%,#9fda83 61%)",
+      items: [["left:12%;top:10%;font-size:42px", "☀️", "🌙"], ["right:12%;top:13%;font-size:33px", "🌤️", "☁️"], ["left:16%;bottom:9%;font-size:68px", "🏠", "🏡"], ["left:52%;bottom:13%;font-size:60px", "🌳", "🌲"], ["right:12%;bottom:11%;font-size:54px", "🚗", "🚌"]],
+      diffs: [[15, 18], [85, 18], [20, 73], [55, 71], [84, 73]] },
+    { bg: "linear-gradient(#1e1e3f 0 70%,#4b5320 70%)",
+      items: [["left:10%;top:15%;font-size:42px", "🌟", "⭐"], ["right:10%;top:20%;font-size:33px", "🚀", "🛸"], ["left:40%;bottom:35%;font-size:60px", "🌕", "🌙"], ["right:20%;bottom:10%;font-size:54px", "👽", "👾"], ["left:20%;bottom:15%;font-size:68px", "🏕️", "⛺"]],
+      diffs: [[12, 20], [88, 25], [45, 60], [75, 80], [25, 75]] },
+    { bg: "linear-gradient(#fde68a 0 55%,#86efac 55%)",
+      items: [["left:8%;top:12%;font-size:42px", "🦅", "🕊️"], ["right:10%;top:18%;font-size:36px", "🎈", "🪁"], ["left:44%;bottom:30%;font-size:60px", "🐄", "🐑"], ["right:14%;bottom:12%;font-size:54px", "🚜", "🚲"], ["left:18%;bottom:10%;font-size:64px", "🏚️", "⛪"]],
+      diffs: [[12, 20], [86, 26], [49, 54], [78, 72], [23, 73]] }
+  ];
+  const NEED = c.v(3, 4, 5), SC = c.v(1, 2, 2), LIVES = c.v(5, 3, 2), TOL = c.v(60, 42, 30);
+  const scenes = sample(pool, SC).map(s => ({ s, active: sample([0, 1, 2, 3, 4], NEED) }));
+  const swap = Math.random() < 0.5;
+  let lv = 0, lives = LIVES, found = 0, locked = false, marks = [];
+  const hearts = () => lives > 0 ? "❤️".repeat(lives) : "💔";
+  function scene(o, right) {
+    let h = '<div class="diff-scene" style="background:' + o.s.bg + '">';
+    o.s.items.forEach((it, i) => { h += '<div style="position:absolute;' + it[0] + '">' + (right && o.active.includes(i) ? it[2] : it[1]) + '</div>'; });
+    return h + '</div>';
+  }
+  function start() {
+    const o = scenes[lv];
+    lives = LIVES; found = 0; locked = false; marks = o.active.map(() => false);
+    c.html('<div class="status">🕵️ 找出兩張相似圖片的 ' + NEED + ' 個不同之處。</div>' +
+      rules("偵探找不同", ["比較左、右兩張圖片。", "直接點按不同的位置附近。", "找到全部 " + NEED + " 個不同之處才會完成本關。", "共有 " + SC + " 關；生命用完會重新開始本關。"]) +
+      '<div class="row narrow wide"><b id="life">生命：' + hearts() + '</b><b id="cnt">第 ' + (lv + 1) + ' 關 - 找到：0 / ' + NEED + '</b></div>' +
+      '<div class="two pair wide"><div class="card a"><b>圖片 A</b>' + scene(o, swap) + '</div><div class="card b"><b>圖片 B</b>' + scene(o, !swap) + '</div></div>' +
+      '<div id="fb" class="status">仔細比較，再點按不同的位置。</div>');
+    c.area.querySelectorAll(".diff-scene").forEach(sc => sc.addEventListener("pointerdown", e => tap(e, sc)));
+  }
+  function tap(e, sc) {
+    if (locked) return;
+    const o = scenes[lv], r = sc.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width * 100, py = (e.clientY - r.top) / r.height * 100;
+    let hitI = -1;
+    o.active.forEach((ai, i) => {
+      if (marks[i]) return;
+      const d = o.s.diffs[ai];
+      const dist = Math.hypot((d[0] - px) / 100 * r.width, (d[1] - py) / 100 * r.height);
+      if (dist < TOL && hitI < 0) hitI = i;
     });
-
-    mCanvas.addEventListener("pointerup", () => { isTracing = false; });
-    mCanvas.addEventListener("pointercancel", () => { isTracing = false; });
-
-    document.getElementById("mazeReset").addEventListener("click", resetMazeGame);
-    gameCleanup = () => {
-      if (resetTimer) clearTimeout(resetTimer);
-    };
-  }
-
-function gameAttention(area, activityData) {
-    let attentionRound = 0;
-    const maxAttentionRounds = 6;
-
-    const animalSvgBuilders = {
-      lion: function (flip) {
-        const trans = flip ? -1 : 1;
-        return '<svg viewBox="0 0 100 100" style="width:100%;height:100%;transform:scaleX(' + trans + ')"><circle cx="50" cy="50" r="40" fill="#d99b58" stroke="#5c3a21" stroke-width="8"/><circle cx="50" cy="50" r="28" fill="#f4d0a9"/><circle cx="40" cy="45" r="5" fill="#000"/><circle cx="60" cy="45" r="5" fill="#000"/><polygon points="45,55 55,55 50,62" fill="#000"/></svg>';
-      },
-      cat: function (flip) {
-        const trans = flip ? -1 : 1;
-        return '<svg viewBox="0 0 100 100" style="width:100%;height:100%;transform:scaleX(' + trans + ')"><rect x="25" y="35" width="50" height="45" rx="8" fill="#7d8085" stroke="#000" stroke-width="4"/><polygon points="25,35 35,35 25,15" fill="#7d8085" stroke="#000" stroke-width="3"/><polygon points="75,35 65,35 75,15" fill="#7d8085" stroke="#000" stroke-width="3"/><circle cx="40" cy="55" r="4" fill="#000"/><circle cx="60" cy="55" r="4" fill="#000"/><path d="M 25 55 L 10 50 M 25 60 L 10 60 M 25 65 L 10 70" stroke="#000" stroke-width="2"/></svg>';
-      },
-      tiger: function (flip) {
-        const trans = flip ? -1 : 1;
-        return '<svg viewBox="0 0 100 100" style="width:100%;height:100%;transform:scaleX(' + trans + ')"><rect x="15" y="30" width="70" height="40" rx="10" fill="#f98e1d" stroke="#000" stroke-width="4"/><circle cx="30" cy="45" r="4" fill="#000"/><rect x="70" y="35" width="15" height="4" fill="#000"/><rect x="70" y="48" width="15" height="4" fill="#000"/><rect x="70" y="61" width="15" height="4" fill="#000"/><rect x="11" y="45" width="4" height="10" fill="#fcd34d"/></svg>';
-      },
-      fish: function (flip) {
-        const trans = flip ? -1 : 1;
-        return '<svg viewBox="0 0 100 100" style="width:100%;height:100%;transform:scaleX(' + trans + ')"><circle cx="55" cy="50" r="25" fill="#00b4ff" stroke="#000" stroke-width="4"/><polygon points="30,50 10,35 10,65" fill="#00b4ff" stroke="#000" stroke-width="4"/><circle cx="70" cy="45" r="4" fill="#000"/></svg>';
-      },
-      dog: function (flip) {
-        const trans = flip ? -1 : 1;
-        return '<svg viewBox="0 0 100 100" style="width:100%;height:100%;transform:scaleX(' + trans + ')"><rect x="25" y="35" width="60" height="35" rx="12" fill="#8b5a2b" stroke="#000" stroke-width="4"/><rect x="15" y="35" width="15" height="25" rx="7" fill="#5c3a21" stroke="#000" stroke-width="3"/><circle cx="35" cy="50" r="4" fill="#000"/><circle cx="25" cy="65" r="3" fill="#000"/></svg>';
+    if (hitI >= 0) {
+      marks[hitI] = true; found++;
+      const d = o.s.diffs[o.active[hitI]];
+      c.area.querySelectorAll(".diff-scene").forEach(s => {
+        const m = document.createElement("span");
+        m.className = "mark"; m.textContent = "✓";
+        m.style.left = d[0] + "%"; m.style.top = d[1] + "%";
+        s.appendChild(m);
+      });
+      c.fb("cnt", "第 " + (lv + 1) + " 關 - 找到：" + found + " / " + NEED);
+      c.fb("fb", "✅ 找到了！繼續找其他不同。");
+      if (found === NEED) {
+        locked = true;
+        if (lv < SC - 1) { c.fb("fb", "🎉 本關完成！準備進入下一關。"); c.later(() => { lv++; start(); }, 1500); }
+        else { c.fb("fb", "🎉 全部完成！"); c.finish("完成 " + SC + " 關找不同挑戰"); }
       }
-    };
-
-    const animalKeysArray = Object.keys(animalSvgBuilders);
-
-    function startAttentionNext() {
-      const targetType = animalKeysArray[Math.floor(Math.random() * animalKeysArray.length)];
-      const targetFlipState = (Math.random() > 0.5);
-
-      let optArray = [{ type: targetType, flip: targetFlipState, correct: true }];
-      const seenKeys = new Set([targetType + "_" + targetFlipState]);
-
-      while (optArray.length < 6) {
-        const typeStr = animalKeysArray[Math.floor(Math.random() * animalKeysArray.length)];
-        const flipState = (Math.random() > 0.5);
-        const key = typeStr + "_" + flipState;
-
-        if (!seenKeys.has(key)) {
-          seenKeys.add(key);
-          optArray.push({ type: typeStr, flip: flipState, correct: false });
-        }
-      }
-
-      if (typeof shuffleArray === "function") {
-        optArray = shuffleArray(optArray);
-      } else {
-        optArray.sort(() => Math.random() - 0.5);
-      }
-
-      let html = '<div class="status">🎯 找對才按：找出與上方完全一樣的動物。</div>';
-      html += rules("動物找對才按", [
-        "仔細觀察上方目標動物的形狀和面向。",
-        "在下方 6 個選項中，只有 1 個完全一樣。",
-        "答對 " + maxAttentionRounds + " 題完成遊戲。"
-      ]);
-
-      html += '<div style="width:120px;height:120px;margin:10px auto;border:4px solid var(--p);border-radius:20px;background:#fff;padding:10px;box-shadow:0 10px 25px -5px #0002">';
-      html += animalSvgBuilders[targetType](targetFlipState);
-      html += '</div>';
-
-      html += '<div class="choicegrid" id="attentionGrid" style="max-width:540px;grid-template-columns:repeat(3,1fr)"></div>';
-      html += '<div id="attentionFeedback" class="status">第 ' + (attentionRound + 1) + ' / ' + maxAttentionRounds + ' 題</div>';
-
-      area.innerHTML = html;
-
-      const gridElem = document.getElementById("attentionGrid");
-
-      optArray.forEach(optObj => {
-        const optBtn = document.createElement("button");
-        optBtn.type = "button";
-        optBtn.style.cssText = "aspect-ratio:1;border:2px solid var(--line);border-radius:16px;background:#fff;padding:15px;cursor:pointer";
-
-        optBtn.innerHTML = animalSvgBuilders[optObj.type](optObj.flip);
-
-        optBtn.addEventListener("click", () => {
-          if (optObj.correct) {
-            optBtn.style.borderColor = "#22c55e";
-            optBtn.style.background = "#dcfce7";
-            attentionRound++;
-
-            if (attentionRound === maxAttentionRounds) {
-              setTimeout(() => finish(activityData[0], "完成全部 " + maxAttentionRounds + " 題注意力辨識"), 300);
-            } else {
-              setTimeout(startAttentionNext, 400);
-            }
-          } else {
-            optBtn.classList.add("wrong");
-            document.getElementById("attentionFeedback").textContent = "方向或形狀不一樣喔，再看清楚。";
-            setTimeout(() => optBtn.classList.remove("wrong"), 250);
-          }
-        });
-        gridElem.appendChild(optBtn);
-      });
-    }
-
-    startAttentionNext();
-  }
-
-  function gameSustain(area, activityData) {
-    let susRound = 0;
-    let susLives = 3;
-    const targetColPool = ["🔴", "🔵", "🟢", "🟡"];
-
-    function renderSustain() {
-      const activeTarget = targetColPool[susRound % 4];
-      let itemsArr = [];
-
-      const correctCount = 3 + Math.floor(Math.random() * 3);
-
-      for (let i = 0; i < correctCount; i++) {
-        itemsArr.push(activeTarget);
-      }
-
-      while (itemsArr.length < 16) {
-        const randomCol = targetColPool[Math.floor(Math.random() * 4)];
-        if (randomCol !== activeTarget) {
-          itemsArr.push(randomCol);
-        }
-      }
-
-      itemsArr = shuffleArray(itemsArr);
-
-      let html = '<div class="status">⏱️ 數一數有幾個 ' + activeTarget + '</div>';
-      html += rules("持續注意力", [
-        "仔細數畫面中指定顏色的圓圈數量。",
-        "共有 3 關。",
-        "每關會要求數不同的目標。"
-      ]);
-
-      let lifeHearts = "";
-      for (let i = 0; i < susLives; i++) lifeHearts += "❤️";
-      if (susLives <= 0) lifeHearts = "💔";
-
-      html += '<div class="row" style="max-width:500px;margin:auto">';
-      html += '<b id="sustainLife" style="font-size:20px">生命：' + lifeHearts + '</b>';
-      html += '<b id="sustainStatus">第 ' + (susRound + 1) + ' / 3 關</b>';
-      html += '</div>';
-
-      html += '<div class="choicegrid" style="background:#f1f5f9;padding:16px;border-radius:20px;max-width:500px">';
-      itemsArr.forEach(item => {
-        html += '<div style="font-size:36px;text-align:center">' + item + '</div>';
-      });
-      html += '</div>';
-
-      html += '<div id="sustainCount" class="status">請問有幾個 ' + activeTarget + '？</div>';
-
-      html += '<div style="display:flex;justify-content:center;gap:10px;margin-top:10px">';
-      [3, 4, 5, 6].forEach(num => {
-        html += '<button type="button" class="btn sustain-ans" data-val="' + num + '">' + num + '</button>';
-      });
-      html += '</div>';
-
-      area.innerHTML = html;
-
-      const answerButtons = area.querySelectorAll(".sustain-ans");
-      answerButtons.forEach(btn => {
-        btn.addEventListener("click", () => {
-          const chosenValue = parseInt(btn.dataset.val, 10);
-
-          if (chosenValue === correctCount) {
-            susRound++;
-            if (susRound === 3) {
-              document.getElementById("sustainCount").textContent = "🎉 全部完成！";
-              setTimeout(() => finish(activityData[0], "完成 3 關持續注意力點數"), 500);
-            } else {
-              document.getElementById("sustainCount").textContent = "✅ 答對了！";
-              setTimeout(renderSustain, 600);
-            }
-          } else {
-            susLives--;
-            if (susLives <= 0) {
-              document.getElementById("sustainLife").textContent = "💔";
-              document.getElementById("sustainCount").textContent = "沒生命了，重新開始本關。";
-              susLives = 3;
-              setTimeout(renderSustain, 1000);
-            } else {
-              let updatedHearts = "";
-              for (let i = 0; i < susLives; i++) updatedHearts += "❤️";
-              document.getElementById("sustainLife").textContent = "生命：" + updatedHearts;
-              document.getElementById("sustainCount").textContent = "❌ 數字不對喔，再數數看。";
-            }
-          }
-        });
-      });
-    }
-
-    renderSustain();
-  }
-
-  function gameInhibit(area, activityData) {
-    let score = 0;
-    let isGreen = false;
-    let gameInterval = null;
-
-    let html = '<div class="status">🚦 看清顏色才按！綠燈按，紅燈停。</div>';
-    html += rules("紅綠燈（抑制控制）", [
-      "畫面顯示綠燈 🟢 時才按按鈕，加 10 分。",
-      "畫面顯示紅燈 🔴 時不可以按，按錯扣 10 分。",
-      "達到 50 分即可通關。"
-    ]);
-
-    html += '<div id="lightContainer" style="width:140px;height:140px;border-radius:50%;background:#ef4444;margin:20px auto;display:grid;place-items:center;font-size:64px;box-shadow:0 0 30px #ef4444a1">🔴</div>';
-    html += '<button type="button" class="btn" id="inhibitAction" style="display:block;margin:10px auto;width:200px;font-size:20px">點擊！</button>';
-    html += '<div class="status">目前得分：<span id="inhibitScore">0</span> / 50</div>';
-
-    area.innerHTML = html;
-
-    const light = document.getElementById("lightContainer");
-    const actionBtn = document.getElementById("inhibitAction");
-
-    function changeLight() {
-      isGreen = Math.random() > 0.4;
-      if (isGreen) {
-        light.style.background = "#22c55e";
-        light.style.boxShadow = "0 0 30px #22c55ea1";
-        light.textContent = "🟢";
-      } else {
-        light.style.background = "#ef4444";
-        light.style.boxShadow = "0 0 30px #ef4444a1";
-        light.textContent = "🔴";
-      }
-    }
-
-    gameInterval = setInterval(changeLight, 1200);
-    gameCleanup = () => clearInterval(gameInterval);
-
-    actionBtn.addEventListener("click", () => {
-      if (isGreen) {
-        score += 10;
-        notify("✅ 加10分！");
-      } else {
-        score = Math.max(0, score - 10);
-        notify("❌ 紅燈不可以按！扣10分");
-      }
-      document.getElementById("inhibitScore").textContent = score;
-
-      if (score >= 50) {
-        clearInterval(gameInterval);
-        finish(activityData[0], "紅綠燈得分：" + score);
-      } else {
-        changeLight();
-      }
-    });
-  }
-
-  function gameMemory(area, activityData) {
-    const cardsData = shuffleArray(["🍎", "🍎", "🍌", "🍌", "🍇", "🍇", "🍊", "🍊"]);
-
-    let flipped = [];
-    let matchedCount = 0;
-    let lockBoard = false;
-
-    let html = '<div class="status">翻開兩張相同的卡片配對。</div>';
-    html += rules("記憶配對", ["一次點擊翻開兩張卡片。", "如果相同會保持翻開。", "配對完所有水果通關。"]);
-    html += '<div class="memory" id="memoryGrid"></div>';
-    html += '<div class="status">已配對：<span id="memCount">0</span> / 4 對</div>';
-
-    area.innerHTML = html;
-
-    const grid = document.getElementById("memoryGrid");
-
-    cardsData.forEach((symbol, index) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.dataset.symbol = symbol;
-      btn.dataset.index = index;
-
-      btn.addEventListener("click", () => {
-        if (lockBoard || flipped.length >= 2 || btn.classList.contains("reveal") || btn.classList.contains("matched")) return;
-
-        btn.classList.add("reveal");
-        btn.textContent = symbol;
-        flipped.push(btn);
-
-        if (flipped.length === 2) {
-          if (flipped[0].dataset.symbol === flipped[1].dataset.symbol) {
-            flipped[0].classList.add("matched");
-            flipped[1].classList.add("matched");
-            flipped = [];
-            matchedCount++;
-            document.getElementById("memCount").textContent = matchedCount;
-            if (matchedCount === 4) {
-              setTimeout(() => finish(activityData[0], "完成 4 對水果記憶配對"), 400);
-            }
-          } else {
-            lockBoard = true;
-            setTimeout(() => {
-              flipped[0].classList.remove("reveal");
-              flipped[0].textContent = "";
-              flipped[1].classList.remove("reveal");
-              flipped[1].textContent = "";
-              flipped = [];
-              lockBoard = false;
-            }, 800);
-          }
-        }
-      });
-      grid.appendChild(btn);
-    });
-  }
-
-  function gameFlex(area, activityData) {
-    let ruleMode = "color";
-    let score = 0;
-
-    function nextFlexRound() {
-      ruleMode = Math.random() > 0.5 ? "color" : "shape";
-      const targetColor = Math.random() > 0.5 ? "紅色" : "藍色";
-      const targetShape = Math.random() > 0.5 ? "圓形" : "正方形";
-
-      let html = '<div class="status">🔄 規則改變了！請按規則選圖形。</div>';
-      html += rules("規則變變變", ["仔細看當前提示規則：是按「顏色」還是按「形狀」。", "答對 4 題完成。"]);
-
-      html += '<div class="rules" style="background:#e0f2fe;border-color:#38bdf8;text-align:center">';
-      if (ruleMode === "color") {
-        html += '<h3>現在規則：請按 <span style="color:#ef4444">' + targetColor + '</span>！</h3>';
-      } else {
-        html += '<h3>現在規則：請按 <span style="color:#3b82f6">' + targetShape + '</span>！</h3>';
-      }
-      html += '</div>';
-
-      html += '<div class="choicegrid" id="flexGrid" style="grid-template-columns:repeat(2,1fr);max-width:400px"></div>';
-      html += '<div class="status">進度：<span id="flexScore">' + score + '</span> / 4</div>';
-
-      area.innerHTML = html;
-
-      const options = shuffleArray([
-        { color: "紅色", shape: "圓形", icon: "🔴" },
-        { color: "紅色", shape: "正方形", icon: "🟥" },
-        { color: "藍色", shape: "圓形", icon: "🔵" },
-        { color: "藍色", shape: "正方形", icon: "🟦" }
-      ]);
-
-      const grid = document.getElementById("flexGrid");
-
-      options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = opt.icon;
-
-        btn.addEventListener("click", () => {
-          let isCorrect = false;
-          if (ruleMode === "color" && opt.color === targetColor) isCorrect = true;
-          if (ruleMode === "shape" && opt.shape === targetShape) isCorrect = true;
-
-          if (isCorrect) {
-            score++;
-            if (score >= 4) {
-              finish(activityData[0], "完成 4 題規則轉換挑戰");
-            } else {
-              nextFlexRound();
-            }
-          } else {
-            btn.classList.add("wrong");
-            setTimeout(() => btn.classList.remove("wrong"), 250);
-          }
-        });
-        grid.appendChild(btn);
-      });
-    }
-
-    nextFlexRound();
-  }
-
-  function gameTrace(area, activityData) {
-    let html = '<div class="trace">';
-    html += '<div class="status">🏎️ 用手指沿著線條從左畫到右邊終點！</div>';
-    html += rules("開車走馬路", ["用手指點住起點 🏎️。", "順著線條平滑畫到右邊終點 🏁。", "畫完後放開手指通關。"]);
-    html += '<canvas class="tracecanvas" id="tc"></canvas>';
-    html += '<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="clearTrace">重畫</button><button class="btn" type="button" id="subTrace">完成提交</button></div>';
-    html += '</div>';
-
-    area.innerHTML = html;
-
-    const canvas = document.getElementById("tc");
-    const ctx = canvas.getContext("2d");
-
-    function resizeCanvas() {
-      canvas.width = canvas.offsetWidth || 600;
-      canvas.height = canvas.offsetHeight || 260;
-      drawTrack();
-    }
-
-    function drawTrack() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.beginPath();
-      ctx.lineWidth = 24;
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineCap = "round";
-      ctx.moveTo(40, canvas.height / 2);
-      ctx.bezierCurveTo(canvas.width / 3, 40, (canvas.width / 3) * 2, canvas.height - 40, canvas.width - 40, canvas.height / 2);
-      ctx.stroke();
-
-      ctx.font = "30px sans-serif";
-      ctx.fillText("🏎️", 15, canvas.height / 2 + 10);
-      ctx.fillText("🏁", canvas.width - 45, canvas.height / 2 + 10);
-    }
-
-    setTimeout(resizeCanvas, 50);
-
-    let drawing = false;
-
-    function startDraw(e) {
-      drawing = true;
-      const rect = canvas.getBoundingClientRect();
-      const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
-      const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = "#ff7a00";
-      ctx.lineCap = "round";
-    }
-
-    function draw(e) {
-      if (!drawing) return;
-      if (e.touches) e.preventDefault();
-      const rect = canvas.getBoundingClientRect();
-      const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
-      const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
-      ctx.lineTo(x, y);
-      ctx.stroke();
-    }
-
-    function stopDraw() { drawing = false; }
-
-    canvas.addEventListener("mousedown", startDraw);
-    canvas.addEventListener("mousemove", draw);
-    canvas.addEventListener("mouseup", stopDraw);
-    canvas.addEventListener("touchstart", startDraw, { passive: false });
-    canvas.addEventListener("touchmove", draw, { passive: false });
-    canvas.addEventListener("touchend", stopDraw);
-
-    document.getElementById("clearTrace").addEventListener("click", drawTrack);
-    document.getElementById("subTrace").addEventListener("click", () => finish(activityData[0], "完成開車走馬路控筆練習"));
-  }
-
-  function gameChinese(area, activityData) {
-    let html = '<div class="trace">';
-    html += '<div class="status">✏️ 請跟著筆劃描寫中文字：<b>「大」</b></div>';
-    html += rules("中文字體小屋", ["用手指跟著提示字進行描線。", "完成描寫後點擊提交。"]);
-    html += '<canvas class="tracecanvas" id="cc"></canvas>';
-    html += '<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="clearC">重寫</button><button class="btn" type="button" id="subC">完成提交</button></div>';
-    html += '</div>';
-
-    area.innerHTML = html;
-
-    const canvas = document.getElementById("cc");
-    const ctx = canvas.getContext("2d");
-
-    function resize() {
-      canvas.width = canvas.offsetWidth || 600;
-      canvas.height = canvas.offsetHeight || 260;
-      drawFont();
-    }
-
-    function drawFont() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.font = "bold 160px sans-serif";
-      ctx.fillStyle = "#f1f5f9";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("大", canvas.width / 2, canvas.height / 2);
-    }
-
-    setTimeout(resize, 50);
-
-    let drawing = false;
-
-    function startDraw(e) {
-      drawing = true;
-      const rect = canvas.getBoundingClientRect();
-      const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
-      const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineWidth = 12;
-      ctx.strokeStyle = "#3b82f6";
-      ctx.lineCap = "round";
-    }
-
-    function draw(e) {
-      if (!drawing) return;
-      if (e.touches) e.preventDefault();
-      const rect = canvas.getBoundingClientRect();
-      const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
-      const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
-      ctx.lineTo(x, y);
-      ctx.stroke();
-    }
-
-    function stopDraw() { drawing = false; }
-
-    canvas.addEventListener("mousedown", startDraw);
-    canvas.addEventListener("mousemove", draw);
-    canvas.addEventListener("mouseup", stopDraw);
-    canvas.addEventListener("touchstart", startDraw, { passive: false });
-    canvas.addEventListener("touchmove", draw, { passive: false });
-    canvas.addEventListener("touchend", stopDraw);
-
-    document.getElementById("clearC").addEventListener("click", drawFont);
-    document.getElementById("subC").addEventListener("click", () => finish(activityData[0], "完成中文字「大」描寫"));
-  }
-
-  function gameEnglish(area, activityData) {
-    let html = '<div class="trace">';
-    html += '<div class="status">✏️ Write the letter: <b>"A"</b></div>';
-    html += rules("English Letter Road", ["Follow the outline to write letter A.", "Click complete when finished."]);
-    html += '<canvas class="tracecanvas" id="ec"></canvas>';
-    html += '<div class="row" style="margin-top:10px"><button class="btn secondary" type="button" id="clearE">Reset</button><button class="btn" type="button" id="subE">Complete</button></div>';
-    html += '</div>';
-
-    area.innerHTML = html;
-
-    const canvas = document.getElementById("ec");
-    const ctx = canvas.getContext("2d");
-
-    function resize() {
-      canvas.width = canvas.offsetWidth || 600;
-      canvas.height = canvas.offsetHeight || 260;
-      drawFont();
-    }
-
-    function drawFont() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.font = "bold 160px sans-serif";
-      ctx.fillStyle = "#f1f5f9";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("A", canvas.width / 2, canvas.height / 2);
-    }
-
-    setTimeout(resize, 50);
-
-    let drawing = false;
-
-    function startDraw(e) {
-      drawing = true;
-      const rect = canvas.getBoundingClientRect();
-      const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
-      const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineWidth = 12;
-      ctx.strokeStyle = "#10b981";
-      ctx.lineCap = "round";
-    }
-
-    function draw(e) {
-      if (!drawing) return;
-      if (e.touches) e.preventDefault();
-      const rect = canvas.getBoundingClientRect();
-      const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
-      const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
-      ctx.lineTo(x, y);
-      ctx.stroke();
-    }
-
-    function stopDraw() { drawing = false; }
-
-    canvas.addEventListener("mousedown", startDraw);
-    canvas.addEventListener("mousemove", draw);
-    canvas.addEventListener("mouseup", stopDraw);
-    canvas.addEventListener("touchstart", startDraw, { passive: false });
-    canvas.addEventListener("touchmove", draw, { passive: false });
-    canvas.addEventListener("touchend", stopDraw);
-
-    document.getElementById("clearE").addEventListener("click", drawFont);
-    document.getElementById("subE").addEventListener("click", () => finish(activityData[0], "完成英文字母 A 描寫"));
-  }
-
-  function gameOcean(area, activityData) {
-    let found = 0;
-    const target = "🐠";
-    const items = ["🐙", "🦀", "🐠", "🦑", "🐬", "🐠", "🐚", "🪸", "🐠", "🦈"];
-
-    let html = '<div class="status">🌊 海底總動員：找出所有小熱帶魚 🐠！</div>';
-    html += rules("海底找寶物", ["在海底世界中找出全部 3 隻熱帶魚 🐠。"]);
-    html += '<div class="choicegrid" id="oceanGrid" style="background:#0284c7;padding:16px;border-radius:20px;grid-template-columns:repeat(5,1fr)"></div>';
-    html += '<div class="status">已找到：<span id="ocCount">0</span> / 3</div>';
-
-    area.innerHTML = html;
-
-    const grid = document.getElementById("oceanGrid");
-
-    items.forEach(icon => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = icon;
-      btn.style.background = "transparent";
-      btn.style.fontSize = "38px";
-
-      btn.addEventListener("click", () => {
-        if (btn.dataset.done === "1") return;
-        if (icon === target) {
-          btn.dataset.done = "1";
-          btn.className = "correct";
-          btn.textContent = "✅";
-          found++;
-          document.getElementById("ocCount").textContent = found;
-          if (found === 3) setTimeout(() => finish(activityData[0], "找出全部 3 隻熱帶魚"), 400);
-        } else {
-          btn.className = "wrong";
-          setTimeout(() => btn.classList.remove("wrong"), 250);
-        }
-      });
-      grid.appendChild(btn);
-    });
-  }
-
-  function gameDino(area, activityData) {
-    const cardsData = shuffleArray(["🦕", "🦕", "🦖", "🦖", "🐊", "🐊"]);
-
-    let flipped = [];
-    let matchedCount = 0;
-    let lockBoard = false;
-
-    let html = '<div class="status">🦕 恐龍記憶大配對！</div>';
-    html += rules("恐龍配對記憶", ["翻開兩張卡片配對相同的恐龍。"]);
-    html += '<div class="memory" id="dinoGrid" style="grid-template-columns:repeat(3,1fr)"></div>';
-
-    area.innerHTML = html;
-
-    const grid = document.getElementById("dinoGrid");
-
-    cardsData.forEach((symbol) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.dataset.symbol = symbol;
-
-      btn.addEventListener("click", () => {
-        if (lockBoard || flipped.length >= 2 || btn.classList.contains("reveal") || btn.classList.contains("matched")) return;
-
-        btn.classList.add("reveal");
-        btn.textContent = symbol;
-        flipped.push(btn);
-
-        if (flipped.length === 2) {
-          if (flipped[0].dataset.symbol === flipped[1].dataset.symbol) {
-            flipped[0].classList.add("matched");
-            flipped[1].classList.add("matched");
-            flipped = [];
-            matchedCount++;
-            if (matchedCount === 3) setTimeout(() => finish(activityData[0], "完成 3 對恐龍記憶配對"), 400);
-          } else {
-            lockBoard = true;
-            setTimeout(() => {
-              flipped[0].classList.remove("reveal");
-              flipped[0].textContent = "";
-              flipped[1].classList.remove("reveal");
-              flipped[1].textContent = "";
-              flipped = [];
-              lockBoard = false;
-            }, 800);
-          }
-        }
-      });
-      grid.appendChild(btn);
-    });
-  }
-
-function gamePhysical(area, activityData) {
-    let steps = activityData[7] || activityData[6] || ["請跟著指示完成居家訓練活動。", "完成後點擊下方按鈕記錄。"];
-    if (!Array.isArray(steps)) {
-      steps = ["請跟著指示完成居家訓練活動。", "完成後點擊下方按鈕記錄。"];
-    }
-
-    let html = '<div class="status">🏠 居家感官／大肌肉訓練任務</div>';
-    html += rules(activityData[1], steps);
-
-    html += '<div style="text-align:center;margin:30px 0">';
-    html += '<div style="font-size:80px;margin-bottom:10px">' + activityData[3] + '</div>';
-    html += '<button class="btn" type="button" id="phyDone" style="font-size:20px;padding:14px 28px">我已完成訓練 💪</button>';
-    html += '</div>';
-
-    area.innerHTML = html;
-
-    const phyDoneBtn = document.getElementById("phyDone");
-    if (phyDoneBtn) {
-      phyDoneBtn.addEventListener("click", () => {
-        finish(activityData[0], "家居實體活動完成");
-      });
-    }
-  }
-
-  function showAllGames() {
-    let html = '<div class="panel">';
-    html += '<div class="row" style="margin-bottom:16px">';
-    html += '<h2>🎮 試玩全部 ' + ACTIVITIES.length + ' 個訓練活動</h2>';
-    html += '<button class="btn secondary" type="button" id="backHome">← 返回今日任務</button>';
-    html += '</div>';
-
-    html += '<div class="cards">';
-    ACTIVITIES.forEach((act) => {
-      html += '<div class="card">';
-      html += '<div style="font-size:38px">' + act[3] + '</div>';
-      html += '<h3 style="margin:6px 0">' + act[1] + '</h3>';
-      html += '<div class="muted">' + act[2] + '</div>';
-      html += '<button class="btn" type="button" data-allplay="' + act[0] + '" style="width:100%;margin-top:10px">開始 ▶</button>';
-      html += '</div>';
-    });
-    html += '</div>';
-    html += '</div>';
-
-    content.innerHTML = html;
-
-    const backHomeBtn = document.getElementById("backHome");
-    if (backHomeBtn) {
-      backHomeBtn.addEventListener("click", childHome);
-    }
-
-    content.querySelectorAll("[data-allplay]").forEach(btn => {
-      btn.addEventListener("click", () => launch(btn.dataset.allplay));
-    });
-  }
-function therapist() {
-    const currentStudentName = (state.student && state.student.name && state.student.name.trim())
-      ? state.student.name.trim()
-      : "未命名學童";
-
-    if (!state.codeDirectory || typeof state.codeDirectory !== "object") {
-      state.codeDirectory = {};
-    }
-    if (state.accessCode && !state.codeDirectory[state.accessCode]) {
-      state.codeDirectory[state.accessCode] = {
-        name: currentStudentName,
-        updatedAt: new Date().toISOString()
-      };
-    }
-
-    const activeMappedName = (state.codeDirectory[state.accessCode] && state.codeDirectory[state.accessCode].name)
-      || currentStudentName;
-
-    let html = '<div class="panel">';
-    html += adminConsoleHtml();
-    html += '<h2>👩‍⚕️ 治療師專區 — 個案計劃設定</h2>';
-    html += '<p class="muted">選擇目標、為小朋友加減每週訓練活動及調整難度 Level。</p>';
-
-    html += '<div class="two" style="margin-top:16px">';
-
-    html += '<div>';
-    html += '<h3>1. 選擇訓練目標 (Goals)</h3>';
-    html += '<div style="max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:10px">';
-    GOALS.forEach((g, idx) => {
-      const checked = state.goalIds.includes(idx) ? "checked" : "";
-      html += '<div class="goal"><label><input type="checkbox" class="goal-check" data-gid="' + idx + '" ' + checked + '><b>' + g[0] + ' — ' + g[1] + '</b></label><small>' + g[2] + '</small></div>';
-    });
-    html += '</div>';
-    html += '</div>';
-
-    html += '<div>';
-    html += '<h3>2. 本週指派活動 (Target Activities)</h3>';
-    html += '<div class="row" style="margin-bottom:8px;gap:8px">';
-    html += '  <select id="quickAssignSelect" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:10px">';
-    ACTIVITIES.forEach(act => {
-      html += '<option value="' + act[0] + '">' + act[3] + ' ' + act[1] + ' (' + act[0] + ')</option>';
-    });
-    html += '  </select>';
-    html += '  <button class="btn secondary" type="button" id="quickAssignBtn" style="min-height:38px;padding:6px 14px">+ 指派</button>';
-    html += '</div>';
-    html += '<div style="max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:10px">';
-    ACTIVITIES.forEach((act) => {
-      const isPicked = state.weekActivities.includes(act[0]);
-      const checked = isPicked ? "checked" : "";
-      const currentLv = state.activityLevels[act[0]] || "Level 1";
-      html += '<div class="activity"><div class="row"><label><input type="checkbox" class="act-check" data-aid="' + act[0] + '" ' + checked + '> ' + act[3] + ' <b>' + act[1] + '</b> (' + act[2] + ')</label>';
-      html += '<select class="act-level" data-aid="' + act[0] + '" style="padding:4px 8px;border-radius:8px;border:1px solid var(--line)">';
-      ["Level 1", "Level 2", "Level 3"].forEach(lv => {
-        html += '<option value="' + lv + '"' + (currentLv === lv ? " selected" : "") + '>' + lv + '</option>';
-      });
-      html += '</select></div></div>';
-    });
-    html += '</div>';
-    html += '</div>';
-
-    html += '</div>';
-
-    html += '<div class="note" style="margin-top:18px">';
-    html += '  <div class="row">';
-    html += '    <div>';
-    html += '      <b>🔑 目前學童登入碼：<span id="currentChildCode" style="font-size:18px;color:var(--p2)">' + state.accessCode + '</span></b>';
-    html += '      <span class="pill" style="margin-left:8px">👤 ' + activeMappedName + '</span>';
-    html += '      <div class="muted">家長／小朋友輸入此碼即可進入本週訓練任務（目前對應學童：<b>' + activeMappedName + '</b>）</div>';
-    html += '    </div>';
-    html += '    <button class="btn" type="button" id="genChildCodeBtn">🎲 生成新登入碼</button>';
-    html += '  </div>';
-    html += '<div class="row" style="margin-top:10px;align-items:flex-start">';
-    html += '  <div class="muted" style="flex:1">已產生紀錄（姓名 ↔ 訓練碼）：<br>';
-    (state.issuedCodes || []).forEach(code => {
-      const mappedName = (state.codeDirectory[code] && state.codeDirectory[code].name)
-        || (code === state.accessCode ? currentStudentName : "未標記姓名");
-      html += '<span class="pill" style="margin:4px 6px 2px 0;display:inline-flex;align-items:center;gap:6px">';
-      html += '<b>' + code + '</b> <span>（' + mappedName + '）</span>';
-      if (code !== state.accessCode) {
-        html += '<button type="button" class="del-code-btn" data-code="' + code + '" data-name="' + mappedName + '" title="刪除此碼" style="border:0;background:transparent;cursor:pointer;padding:0;font-weight:900;color:var(--p2)">×</button>';
-      }
-      html += '</span>';
-    });
-    html += '  </div>';
-    html += '  <button class="btn secondary" type="button" id="clearIssuedCodesBtn" style="min-height:36px;padding:6px 12px;font-size:13px">🗑️ 清除歷史碼</button>';
-    html += '</div>';
-    html += '</div>';
-
-    html += '<div style="margin-top:20px;text-align:right">';
-    html += '<button class="btn" type="button" id="saveTherapist">儲存方案設定 💾</button>';
-    html += '</div>';
-    html += '</div>';
-
-    content.innerHTML = html;
-    bindAdminConsole();
-
-    const quickAssignBtn = document.getElementById("quickAssignBtn");
-    if (quickAssignBtn) {
-      quickAssignBtn.addEventListener("click", () => {
-        const selectEl = document.getElementById("quickAssignSelect");
-        const aid = selectEl ? selectEl.value : "";
-        if (!aid) return;
-
-        if (!state.weekActivities.includes(aid)) {
-          state.weekActivities.push(aid);
-          if (!state.activityLevels[aid]) state.activityLevels[aid] = "Level 1";
-          saveState();
-          notify("✅ 已指派新任務");
-          therapist();
-        } else {
-          notify("ℹ️ 此任務已在指派清單中");
-        }
-      });
-    }
-
-    const genBtn = document.getElementById("genChildCodeBtn");
-    if (genBtn) {
-      genBtn.addEventListener("click", () => {
-        const nameInput = document.getElementById("adminStudentName");
-        const typedName = (nameInput && nameInput.value.trim())
-          ? nameInput.value.trim()
-          : ((state.student && state.student.name && state.student.name.trim()) || "未命名學童");
-
-        if (!state.student) state.student = {};
-        state.student.name = typedName;
-
-        const newCode = typeof generateChildCode === "function"
-          ? generateChildCode()
-          : "OT-" + Math.floor(1000 + Math.random() * 9000);
-
-        state.accessCode = newCode;
-        if (!Array.isArray(state.issuedCodes)) state.issuedCodes = [];
-        if (!state.issuedCodes.includes(newCode)) {
-          state.issuedCodes.unshift(newCode);
-        }
-
-        state.codeDirectory[newCode] = {
-          name: typedName,
-          updatedAt: new Date().toISOString()
-        };
-
-        saveState();
-        notify("✅ 已為「" + typedName + "」生成新登入碼：" + newCode);
-        therapist();
-      });
-    }
-
-    content.querySelectorAll(".del-code-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const targetCode = btn.dataset.code;
-        if (!targetCode || targetCode === state.accessCode) return;
-
-        const mappedName = (state.codeDirectory[targetCode] && state.codeDirectory[targetCode].name)
-          || btn.dataset.name
-          || "未標記姓名";
-
-        const ok = confirm("⚠️ 確定要刪除登入碼「" + targetCode + "（" + mappedName + "）」嗎？\n刪除後此組紀錄將無法復原。");
-        if (!ok) return;
-
-        state.issuedCodes = (state.issuedCodes || []).filter(c => c !== targetCode);
-        delete state.codeDirectory[targetCode];
-
-        saveState();
-        notify("🗑️ 已移除登入碼 " + targetCode + "（" + mappedName + "）");
-        therapist();
-      });
-    });
-
-    const clearCodesBtn = document.getElementById("clearIssuedCodesBtn");
-    if (clearCodesBtn) {
-      clearCodesBtn.addEventListener("click", () => {
-        const historyCodes = (state.issuedCodes || []).filter(c => c !== state.accessCode);
-        if (historyCodes.length === 0) {
-          notify("ℹ️ 目前沒有可清除的歷史登入碼");
-          return;
-        }
-
-        const ok = confirm("⚠️ 確定要清除全部 " + historyCodes.length + " 組歷史登入碼紀錄嗎？\n（目前使用中的登入碼 " + state.accessCode + " 會保留）");
-        if (!ok) return;
-
-        state.issuedCodes = state.accessCode ? [state.accessCode] : [];
-        const keepCurrent = state.accessCode ? state.codeDirectory[state.accessCode] : null;
-        state.codeDirectory = {};
-        if (state.accessCode && keepCurrent) {
-          state.codeDirectory[state.accessCode] = keepCurrent;
-        }
-
-        saveState();
-        notify("🧹 已清除歷史登入碼紀錄");
-        therapist();
-      });
-    }
-
-    const saveBtn = document.getElementById("saveTherapist");
-    if (saveBtn) {
-      saveBtn.addEventListener("click", () => {
-        const newGoals = [];
-        document.querySelectorAll(".goal-check:checked").forEach(cb => {
-          const gid = parseInt(cb.dataset.gid, 10);
-          if (!Number.isNaN(gid)) newGoals.push(gid);
-        });
-
-        const newActs = [];
-        document.querySelectorAll(".act-check:checked").forEach(cb => {
-          if (cb.dataset.aid) newActs.push(cb.dataset.aid);
-        });
-
-        document.querySelectorAll(".act-level").forEach(sel => {
-          if (sel.dataset.aid) {
-            state.activityLevels[sel.dataset.aid] = sel.value;
-          }
-        });
-
-        Object.keys(state.done || {}).forEach(aid => {
-          if (!newActs.includes(aid)) {
-            delete state.done[aid];
-          }
-        });
-
-        state.goalIds = newGoals;
-        state.weekActivities = newActs;
-
-        const nowStudentName = (state.student && state.student.name && state.student.name.trim())
-          ? state.student.name.trim()
-          : "未命名學童";
-        if (state.accessCode) {
-          state.codeDirectory[state.accessCode] = {
-            name: nowStudentName,
-            updatedAt: new Date().toISOString()
-          };
-        }
-
-        saveState();
-        notify("✅ 治療方案已更新！");
-      });
-      const parentNotesList = Array.isArray(state.parentNotes) ? state.parentNotes : [];
-    html += '<div class="note" style="margin-top:18px">';
-    html += '  <b>💬 家長留言／觀察紀錄（共 ' + parentNotesList.length + ' 則）</b>';
-    if (parentNotesList.length === 0) {
-      html += '  <p class="muted" style="margin-top:8px">目前尚無家長留言。</p>';
     } else {
-      html += '  <div style="margin-top:10px;max-height:220px;overflow:auto">';
-      parentNotesList.forEach(n => {
-        const nCode = n.code || "未標記";
-        const nName = n.studentName
-          || (typeof getStudentNameForCode === "function" ? getStudentNameForCode(nCode) : "未命名學童");
-        html += '    <div style="padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:8px">';
-        html += '      <div class="row" style="justify-content:space-between">';
-        html += '        <span class="pill">👤 ' + nName + '（' + nCode + '）</span>';
-        html += '        <span class="muted">' + (n.date || "") + '</span>';
-        html += '      </div>';
-        html += '      <div style="margin-top:6px">' + (n.text || "") + '</div>';
-        html += '    </div>';
-      });
-      html += '  </div>';
-    }
-    html += '</div>';
+      lives--; c.fb("life", "生命：" + hearts());
+      if (lives > 0) c.fb("fb", "再看清楚一點，剩下 " + lives + " 格生命。");
+      else { c.fb("fb", "💔 生命用完，這關重新開始。"); locked = true; c.later(start, 1000); }
     }
   }
- function parent() {
-    if (!Array.isArray(state.parentNotes)) {
-      state.parentNotes = [];
-    }
+  start();
+};
 
-    const isStaff = typeof isStaffOrAdmin === "function" && isStaffOrAdmin();
-    const activeCode = typeof getActiveCodeForRecord === "function"
-      ? getActiveCodeForRecord()
-      : (state.accessCode || "DEFAULT");
-    const currentCode = String(activeCode || "").trim().toUpperCase();
-    const studentName = typeof getStudentNameForCode === "function"
-      ? getStudentNameForCode(currentCode)
-      : ((state.student && state.student.name) || "未命名學童");
-
-    const visibleNotes = isStaff
-      ? state.parentNotes
-      : state.parentNotes.filter(n => {
-          if (!n || !n.code) return false;
-          return String(n.code).trim().toUpperCase() === currentCode;
-        });
-
-    let html = '<div class="panel">';
-    html += '<div class="row" style="align-items:center;justify-content:space-between">';
-    html += '  <h2 style="margin:0">🏡 家長專區 — 居家訓練指導</h2>';
-    html += '  <span class="pill">👤 ' + studentName + '（' + currentCode + '）</span>';
-    html += '</div>';
-    html += '<p class="muted">檢視治療師建議的居家日常訓練項目，並可留言給治療師。</p>';
-
-    html += '<div class="cards" style="margin-top:16px">';
-    HOME_ACTIVITIES.forEach(act => {
-      html += '<div class="card">';
-      html += '<div style="font-size:36px">' + act[3] + '</div>';
-      html += '<h3 style="margin:6px 0">' + act[1] + '</h3>';
-      html += '<div class="muted">' + act[2] + '</div>';
-      html += '<p style="font-size:13px;margin-top:8px">' + act[4] + '</p>';
-      html += '<button class="btn secondary" type="button" data-play="' + act[0] + '" style="width:100%;margin-top:8px">查看細節 / 開始 ▶</button>';
-      html += '</div>';
+/* 12 序列記憶：L1 5 關、燈慢；L2 8 關；L3 10 關、起始 3 個、燈快 */
+GAMES.sequence = c => {
+  const MAX = c.v(5, 8, 10), START = c.v(2, 2, 3), STEP = c.v(1100, 800, 550), ON = Math.round(STEP * 0.6);
+  const colors = ["#ef4444", "#22c55e", "#eab308", "#3b82f6"], icons = ["🔴", "🟢", "🟡", "🔵"];
+  c.html('<div class="status">先看機器人按鈕亮起的順序，然後按回相同順序。</div>' +
+    rules("機器人按鈕", ["按鈕會逐一亮起，請先用眼睛記住。", "燈光熄滅後才可以作答。", "答錯會重新觀看同一輪的順序。", "共 " + MAX + " 關，難度慢慢升級。"]) +
+    '<div class="cgrid" style="--cols:4;--mw:440px" id="g"></div><div id="fb" class="status">準備中…</div><div class="status">第 <span id="rd">1</span> / ' + MAX + ' 關</div>');
+  const pads = [];
+  let round = 0, seq = [], step = 0;
+  const lock = v => pads.forEach(p => { p.disabled = v; });
+  const lit = (i, on) => { pads[i].style.background = on ? colors[i] : ""; pads[i].style.boxShadow = on ? "0 0 0 6px " + colors[i] + "66, 0 0 28px " + colors[i] : ""; };
+  function play() {
+    step = 0; lock(true);
+    c.fb("fb", "👀 請看清楚亮起的順序。");
+    seq.forEach((p, k) => {
+      c.later(() => lit(p, true), 500 + k * STEP);
+      c.later(() => lit(p, false), 500 + k * STEP + ON);
     });
-    html += '</div>';
-
-    html += '<div style="margin-top:20px">';
-    html += '<h3>📝 家長留言／觀察紀錄</h3>';
-    html += '<div class="row" style="margin-bottom:8px;gap:8px;align-items:center">';
-    html += '  <span class="muted">留言身分：</span>';
-    html += '  <select id="parentRoleSelect" style="padding:6px 10px;border:1px solid var(--line);border-radius:10px">';
-    html += '    <option value="家長">家長</option>';
-    html += '    <option value="爸爸">爸爸</option>';
-    html += '    <option value="媽媽">媽媽</option>';
-    html += '    <option value="照顧者">照顧者</option>';
-    html += '  </select>';
-    html += '  <span class="pill">學童：' + studentName + '（' + currentCode + '）</span>';
-    html += '</div>';
-    html += '<textarea id="parentNoteInput" style="width:100%;height:80px;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px" placeholder="寫下小朋友在家訓練時的情況或疑問..."></textarea>';
-    html += '<button class="btn" type="button" id="saveParentNote">提交留言</button>';
-
-    if (visibleNotes.length > 0) {
-      html += '<div style="margin-top:16px">';
-      visibleNotes.forEach(n => {
-        const nCode = String(n.code || currentCode).trim().toUpperCase();
-        const nName = n.studentName
-          || (typeof getStudentNameForCode === "function" ? getStudentNameForCode(nCode) : studentName);
-        const senderRole = n.senderRole || "家長";
-
-        html += '<div class="note" style="margin-bottom:8px">';
-        html += '  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">';
-        html += '    <span class="pill">👤 ' + nName + '（' + nCode + '）— ' + senderRole + '</span>';
-        html += '    <span class="muted" style="font-size:12px">🕒 ' + (n.date || "") + '</span>';
-        html += '  </div>';
-        html += '  <div style="white-space:pre-wrap">' + (n.text || "") + '</div>';
-        html += '</div>';
-      });
-      html += '</div>';
+    c.later(() => { lock(false); c.fb("fb", "現在請按回相同順序。"); }, 650 + seq.length * STEP);
+  }
+  function next() {
+    seq = [];
+    const L = START + Math.floor(round / 2);
+    for (let i = 0; i < L; i++) {
+      let p = rnd(4);
+      if (i > 0 && p === seq[i - 1] && Math.random() < 0.7) p = (p + 1 + rnd(3)) % 4;
+      seq.push(p);
     }
-    html += '</div>';
+    c.fb("rd", round + 1);
+    play();
+  }
+  function press(i) {
+    if (i !== seq[step]) { c.fb("fb", "再看一次這個順序。"); lock(true); c.later(play, 900); return; }
+    lit(i, true); c.later(() => lit(i, false), 250);
+    step++;
+    if (step === seq.length) {
+      round++; lock(true);
+      if (round >= MAX) c.finish("完成全部 " + MAX + " 關序列記憶");
+      else { c.fb("fb", "✅ 正確！下一關準備中。"); c.later(next, 900); }
+    }
+  }
+  shuffle([0, 1, 2, 3]).forEach(i => {
+    const b = btn(icons[i], "cell");
+    b.disabled = true;
+    b.addEventListener("click", () => press(i));
+    c.q("#g").appendChild(b); pads[i] = b;
+  });
+  next();
+};
 
-    html += '</div>';
+/* 13 雙側協調：L1 3 關×3 步；L2 4 關×4 步；L3 5 關×6 步 */
+GAMES.bilateral = c => {
+  const MAX = c.v(3, 4, 5), LEN = c.v(3, 4, 6);
+  let round = 0, step = 0, seq = [];
+  function show() {
+    seq = []; step = 0;
+    for (let i = 0; i < LEN; i++) seq.push(i > 0 && Math.random() < 0.65 ? 1 - seq[i - 1] : rnd(2));
+    c.html('<div class="status">👐 左手按紅色，右手按藍色。</div>' +
+      rules("左右小路", ["左手代表紅色 🔴。", "右手代表藍色 🔵。", "每一關會出現" + LEN + "個顏色組合。", "請按照畫面由左至右的順序，使用對應的手按顏色。", "完成" + MAX + "關後，遊戲立即結束。"]) +
+      '<div class="pill">第 ' + (round + 1) + ' / ' + MAX + ' 關</div><div class="combo" id="cb"></div><div id="hp" class="status"></div>' +
+      '<div class="hands"><button type="button" class="hand red" id="hl">🔴<br>左手</button><button type="button" class="hand blue" id="hr">🔵<br>右手</button></div>' +
+      '<div class="status">本關進度：<span id="bs">0</span> / ' + LEN + '</div>');
+    seq.forEach(v => { const s = document.createElement("span"); s.textContent = v === 0 ? "🔴" : "🔵"; c.q("#cb").appendChild(s); });
+    prompt();
+    c.q("#hl").addEventListener("click", () => press(0));
+    c.q("#hr").addEventListener("click", () => press(1));
+  }
+  function prompt() { c.fb("hp", "下一步：用" + (seq[step] === 0 ? "左手 🔴" : "右手 🔵")); }
+  function press(side) {
+    if (step >= LEN) return;
+    if (side !== seq[step]) { c.fb("hp", side === 0 ? "❌ 這一步要用右手按藍色。" : "❌ 這一步要用左手按紅色。"); return; }
+    const sp = c.q("#cb").children[step];
+    sp.textContent = "✅"; sp.classList.add("done");
+    step++; c.fb("bs", step);
+    if (step >= LEN) {
+      round++;
+      if (round >= MAX) c.finish("完成全部 " + MAX + " 關雙側協調");
+      else { c.fb("hp", "✅ 關卡完成！下一關。"); c.later(show, 800); }
+    } else prompt();
+  }
+  show();
+};
 
-    content.innerHTML = html;
-
-    content.querySelectorAll("[data-play]").forEach(btn => {
-      btn.addEventListener("click", () => launch(btn.dataset.play));
+/* 14 動作計劃：3 / 4 / 5 關 */
+GAMES.planning = c => {
+  const N = c.v(3, 4, 5);
+  const levels = shuffle([
+    ["伸高高", "雙手向上伸直", ["🧍", "🙋", "🙆"], "像機械人一樣雙手伸高，停住 3 秒。"],
+    ["飛機手", "雙手平舉張開", ["🧍", "🤸", "✈️"], "雙手張開像飛機，慢慢數 3 下。"],
+    ["機械人深蹲", "雙手向前、屈膝", ["🧍", "🧎", "🧍"], "雙手向前，慢慢蹲下再站起。"],
+    ["左右轉轉", "雙手叉腰、向左右轉", ["⬅️", "➡️", "🕺"], "身體向左、向右各轉一次。"],
+    ["單腳站", "雙手叉腰、單腳站", ["🧍", "🦩", "🧍"], "單腳站穩，慢慢數 3 下。"],
+    ["拍拍手", "拍手、拍腿、拍手", ["👏", "🦵", "👏"], "拍手、拍腿、再拍手。"]
+  ]).slice(0, N);
+  let lv = 0;
+  function show() {
+    const L = levels[lv];
+    let step = 0;
+    c.html('<div class="status">🤖 模仿三個機械人動作，每做完一個動作就按一下。</div>' +
+      rules("機器人組裝／動作模仿", ["先看清楚 3 幅機械人示範圖。", "跟著做相同動作；家長可協助確認安全及姿勢。", "按次序完成三個動作，再按『我完成了』。", "共有 " + N + " 關。"]) +
+      '<div class="pill">第 ' + (lv + 1) + ' / ' + N + ' 關：' + L[0] + '</div><div class="cgrid" style="--cols:3;--mw:560px" id="g"></div>' +
+      '<div class="note">🎯 ' + L[3] + '</div><button class="btn block" type="button" id="ok" disabled>我完成了 ' + (lv === N - 1 ? "🎉" : "▶") + '</button>');
+    const cards = [];
+    for (let i = 0; i < 3; i++) {
+      const b = btn("", "cell light pose");
+      b.innerHTML = '<span>' + L[2][i] + '</span><small>動作 ' + (i + 1) + '</small>';
+      b.disabled = i !== 0;
+      b.addEventListener("click", () => {
+        b.classList.add("correct"); b.disabled = true; step++;
+        if (cards[step]) cards[step].disabled = false; else c.q("#ok").disabled = false;
+      });
+      c.q("#g").appendChild(b); cards.push(b);
+    }
+    c.q("#ok").addEventListener("click", () => {
+      lv++;
+      if (lv >= N) c.finish("完成 " + N + " 關動作模仿"); else show();
     });
-
-    const saveNoteBtn = document.getElementById("saveParentNote");
-    if (saveNoteBtn) {
-      saveNoteBtn.addEventListener("click", () => {
-        const inputEl = document.getElementById("parentNoteInput");
-        const roleEl = document.getElementById("parentRoleSelect");
-        const val = inputEl ? inputEl.value.trim() : "";
-        const roleVal = roleEl ? roleEl.value : "家長";
-
-        if (val) {
-          state.parentNotes.unshift({
-            date: new Date().toLocaleString("zh-HK", { hour12: false }),
-            code: currentCode,
-            studentName: studentName,
-            senderRole: roleVal,
-            text: val
-          });
-          saveState();
-          notify("✅ 留言已提交！");
-          parent();
-        }
-      });
-    }
   }
-  function adminConsoleHtml() {
-    if (!state.adminUnlocked) return "";
-    return (
-      '<div class="note" style="margin-bottom:18px;background:#fff7ed;border:2px solid var(--p)">' +
-        '<div class="row">' +
-          '<div><b>🛠️ 管理員總控台（Admin）</b><div class="muted">目前學童訓練碼：<b>' + state.accessCode + '</b></div></div>' +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-            '<button class="btn secondary" type="button" id="adminResetDone">重設本週已完成</button>' +
-            '<button class="btn secondary" type="button" id="adminClearRecords">清空訓練紀錄</button>' +
-            '<button class="btn secondary" type="button" id="adminLockBtn">登出 Admin</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="two" style="margin-top:12px">' +
-          '<div><label class="muted">學童姓名</label><input id="admStudentName" value="' + state.student.name + '" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-top:4px"></div>' +
-          '<div><label class="muted">學童訓練碼（Access Code）</label><input id="admAccessCode" value="' + state.accessCode + '" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-top:4px"></div>' +
-        '</div>' +
-        '<div style="margin-top:10px;text-align:right">' +
-          '<button class="btn" type="button" id="adminSaveMeta">套用學童與訓練碼設定</button>' +
-        '</div>' +
-      '</div>'
-    );
+  show();
+};
+
+/* 15 迷宮：L1 小迷宮（闊通道、5 命）；L2 中；L3 大迷宮（窄通道、2 命） */
+function makeMaze(COLS, ROWS) {
+  const g = [];
+  for (let r = 0; r < ROWS; r++) g.push(new Array(COLS).fill("#"));
+  const seen = {};
+  const stack = [[1, 1]];
+  g[1][1] = " "; seen["1,1"] = true;
+  while (stack.length) {
+    const [x, y] = stack[stack.length - 1];
+    const nb = shuffle([[2, 0], [-2, 0], [0, 2], [0, -2]]).map(d => [x + d[0], y + d[1], d]).filter(n => n[0] > 0 && n[0] < COLS - 1 && n[1] > 0 && n[1] < ROWS - 1 && !seen[n[0] + "," + n[1]]);
+    if (!nb.length) { stack.pop(); continue; }
+    const n = nb[0];
+    g[y + n[2][1] / 2][x + n[2][0] / 2] = " ";
+    g[n[1]][n[0]] = " ";
+    seen[n[0] + "," + n[1]] = true;
+    stack.push([n[0], n[1]]);
   }
-
-function bindAdminConsole() {
-    if (!state.adminUnlocked) return;
-    const resetDoneBtn = document.getElementById("adminResetDone");
-    if (resetDoneBtn) {
-      resetDoneBtn.addEventListener("click", () => {
-        state.done = {};
-        if (state.doneByCode && typeof state.doneByCode === "object") {
-          const codeKey = typeof getActiveCodeForRecord === "function"
-            ? getActiveCodeForRecord()
-            : (state.accessCode || "DEFAULT");
-          state.doneByCode[codeKey] = {};
-        }
-        saveState();
-        notify("🔄 已重設所有遊戲完成狀態");
-      });
-    }
-    const clearRecBtn = document.getElementById("adminClearRecords");
-    if (clearRecBtn) {
-      clearRecBtn.addEventListener("click", () => {
-        if (!confirm("⚠️ 確定要清空訓練紀錄與留言嗎？")) return;
-        state.records = [];
-        state.parentNotes = [];
-        saveState();
-        notify("🗑️ 已清空訓練紀錄與留言");
-        render();
-      });
-    }
-    const lockBtn = document.getElementById("adminLockBtn");
-    if (lockBtn) {
-      lockBtn.addEventListener("click", () => {
-        state.adminUnlocked = false;
-        saveState();
-        notify("🔒 已登出 Admin");
-        render();
-      });
-    }
-    const saveMetaBtn = document.getElementById("adminSaveMeta");
-    if (saveMetaBtn) {
-      saveMetaBtn.addEventListener("click", () => {
-        const nameEl = document.getElementById("admStudentName");
-        const codeEl = document.getElementById("admAccessCode");
-        const nameVal = nameEl ? nameEl.value.trim() : "";
-        const codeVal = codeEl ? codeEl.value.trim().toUpperCase() : "";
-
-        if (!state.student || typeof state.student !== "object") {
-          state.student = {};
-        }
-        if (nameVal) state.student.name = nameVal;
-        if (codeVal) {
-          state.accessCode = codeVal;
-          if (!Array.isArray(state.issuedCodes)) state.issuedCodes = [];
-          if (!state.issuedCodes.includes(codeVal)) state.issuedCodes.unshift(codeVal);
-        }
-        if (state.accessCode) {
-          if (!state.codeDirectory || typeof state.codeDirectory !== "object") {
-            state.codeDirectory = {};
-          }
-          state.codeDirectory[state.accessCode] = {
-            name: (state.student && state.student.name) || "未命名學童",
-            updatedAt: new Date().toISOString()
-          };
-        }
-
-        saveState();
-        notify("✅ 已更新學童名稱與訓練碼");
-        render();
-      });
-    }
-  }
-
-  function records() {
-    const isStaff = typeof isStaffOrAdmin === "function" && isStaffOrAdmin();
-    const activeCode = typeof getActiveCodeForRecord === "function"
-      ? getActiveCodeForRecord()
-      : (state.accessCode || "DEFAULT");
-    const studentName = typeof getStudentNameForCode === "function"
-      ? getStudentNameForCode(activeCode)
-      : ((state.student && state.student.name) || "未命名學童");
-
-    const visibleRecords = typeof getVisibleRecords === "function"
-      ? getVisibleRecords()
-      : (state.records || []).filter(r => r && r.code === activeCode);
-
-    let html = '<div class="panel">';
-    if (isStaff) {
-      html += adminConsoleHtml();
-    }
-
-    html += '<div class="row" style="align-items:center;justify-content:space-between">';
-    html += '  <h2 style="margin:0">📊 訓練紀錄與進度</h2>';
-    html += '  <span class="pill">👤 ' + studentName + '（' + activeCode + '）</span>';
-    html += '</div>';
-
-    if (visibleRecords.length === 0) {
-      html += '<p class="muted" style="margin-top:16px">目前尚無訓練紀錄，快去完成第一個遊戲吧！</p>';
-    } else {
-      html += '<table class="table" style="margin-top:16px">';
-      html += '<thead><tr>';
-      html += '<th>日期</th>';
-      if (isStaff) {
-        html += '<th>學童 / 訓練碼</th>';
+  g[1][1] = "S"; g[ROWS - 2][COLS - 2] = "E";
+  return g.map(r => r.join(""));
+}
+GAMES.maze = c => {
+  const COLS = c.v(9, 13, 17), ROWS = c.v(5, 7, 9), CS = c.v(72, 50, 38), LIVES = c.v(5, 3, 2);
+  const L = makeMaze(COLS, ROWS);
+  const EX = COLS - 2, EY = ROWS - 2;
+  let hp = LIVES, tracing = false, done = false, locked = false, last = null;
+  c.html('<div class="status">🧭 從入口走到出口，不要碰牆。</div>' +
+    rules("迷宮小探險", ["由綠色入口 🟢 開始。", "用手指沿著白色通道畫路線。", "碰到藍色牆壁會失去1點生命。", "共有" + LIVES + "點生命。生命用完要重新開始。", "成功走到終點 🏁 後完成遊戲。"]) +
+    '<div class="row narrow"><b>❤️ 生命：<span id="hp">' + LIVES + '</span> / ' + LIVES + '</b><span class="pill">🟢 入口 → 🏁 出口</span></div>' +
+    '<canvas id="mz" class="mazecv" width="' + (COLS * CS) + '" height="' + (ROWS * CS) + '"></canvas><div id="fb" class="status">從 🟢 入口開始。</div><button type="button" class="btn secondary" id="rs">重新開始</button>');
+  const cv = c.q("#mz"), x = cv.getContext("2d");
+  function draw() {
+    x.save();
+    x.clearRect(0, 0, cv.width, cv.height);
+    x.lineWidth = 1; x.lineCap = "butt"; x.strokeStyle = "#cbd5e1";
+    for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
+      const ch = L[r][q];
+      x.fillStyle = ch === "#" ? "#315384" : "#fff";
+      x.fillRect(q * CS, r * CS, CS, CS);
+      x.strokeRect(q * CS, r * CS, CS, CS);
+      if (ch === "S" || ch === "E") {
+        x.fillStyle = "#000"; x.font = Math.round(CS * 0.56) + "px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+        x.fillText(ch === "S" ? "🟢" : "🏁", q * CS + CS / 2, r * CS + CS / 2);
       }
-      html += '<th>訓練活動</th><th>訓練目標</th><th>詳細</th>';
-      html += '</tr></thead>';
-      html += '<tbody>';
-      visibleRecords.forEach(r => {
-        const rowCode = r.code || "未標記";
-        const rowName = r.studentName || (typeof getStudentNameForCode === "function" ? getStudentNameForCode(rowCode) : "未命名學童");
-        html += '<tr>';
-        html += '<td>' + r.date + '</td>';
-        if (isStaff) {
-          html += '<td><b>' + rowName + '</b> <span class="muted">(' + rowCode + ')</span></td>';
-        }
-        html += '<td><b>' + r.activity + '</b></td>';
-        html += '<td><span class="pill">' + r.goal + '</span></td>';
-        html += '<td>' + r.detail + '</td>';
-        html += '</tr>';
-      });
-      html += '</tbody>';
-      html += '</table>';
     }
+    x.restore();
+  }
+  const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
+  const cell = p => ({ x: Math.floor(p.x / CS), y: Math.floor(p.y / CS) });
+  const wall = p => { const k = cell(p); return k.x < 0 || k.x >= COLS || k.y < 0 || k.y >= ROWS || L[k.y][k.x] === "#"; };
+  function reset() { hp = LIVES; tracing = false; done = false; locked = false; c.fb("hp", LIVES); c.fb("fb", "從 🟢 入口開始。"); draw(); }
+  function lose() {
+    hp--; tracing = false; c.fb("hp", hp); draw();
+    if (hp <= 0) { locked = true; c.fb("fb", "💔 生命用完，請重新開始。"); c.later(reset, 800); }
+    else c.fb("fb", "💥 撞牆！失去1點生命，請回到入口再試。");
+  }
+  draw();
+  cv.addEventListener("pointerdown", e => {
+    if (done || locked) return;
+    const p = pt(e), k = cell(p);
+    if (k.x === 1 && k.y === 1) { tracing = true; last = p; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } c.fb("fb", "很好！沿著白色通道走。"); }
+    else c.fb("fb", "請從 🟢 入口開始。");
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!tracing || done) return;
+    const p = pt(e), d = Math.hypot(p.x - last.x, p.y - last.y), n = Math.max(1, Math.ceil(d / 6));
+    for (let i = 1; i <= n; i++) {
+      const q = { x: last.x + (p.x - last.x) * i / n, y: last.y + (p.y - last.y) * i / n };
+      if (wall(q)) { lose(); return; }
+    }
+    x.save();
+    x.strokeStyle = "#ff7a00"; x.lineWidth = Math.max(5, CS * 0.16); x.lineCap = "round";
+    x.beginPath(); x.moveTo(last.x, last.y); x.lineTo(p.x, p.y); x.stroke();
+    x.restore();
+    last = p;
+    const k = cell(p);
+    if (k.x === EX && k.y === EY) { done = true; tracing = false; c.fb("fb", "🎉 成功找到 🏁 出口！"); c.finish("成功通過迷宮"); }
+  });
+  const stop = () => { tracing = false; };
+  cv.addEventListener("pointerup", stop);
+  cv.addEventListener("pointercancel", stop);
+  c.q("#rs").addEventListener("click", reset);
+};
 
-    html += '</div>';
-    content.innerHTML = html;
-    if (isStaff) {
-      bindAdminConsole();
+const ANIMALS = {
+  lion: f => '<svg viewBox="0 0 100 100" style="transform:scaleX(' + f + ')"><circle cx="50" cy="50" r="40" fill="#d99b58" stroke="#5c3a21" stroke-width="8"/><circle cx="50" cy="50" r="28" fill="#f4d0a9"/><circle cx="40" cy="45" r="5"/><circle cx="60" cy="45" r="5"/><polygon points="45,55 55,55 50,62"/><circle cx="18" cy="30" r="8" fill="#5c3a21"/></svg>',
+  cat: f => '<svg viewBox="0 0 100 100" style="transform:scaleX(' + f + ')"><rect x="25" y="35" width="50" height="45" rx="8" fill="#7d8085" stroke="#000" stroke-width="4"/><polygon points="25,35 35,35 25,15" fill="#7d8085" stroke="#000" stroke-width="3"/><polygon points="75,35 65,35 75,15" fill="#7d8085" stroke="#000" stroke-width="3"/><circle cx="40" cy="55" r="4"/><circle cx="60" cy="55" r="4"/><path d="M 25 55 L 10 50 M 25 60 L 10 60 M 25 65 L 10 70" stroke="#000" stroke-width="2"/></svg>',
+  tiger: f => '<svg viewBox="0 0 100 100" style="transform:scaleX(' + f + ')"><rect x="15" y="30" width="70" height="40" rx="10" fill="#f98e1d" stroke="#000" stroke-width="4"/><circle cx="30" cy="45" r="4"/><rect x="70" y="35" width="15" height="4"/><rect x="70" y="48" width="15" height="4"/><rect x="70" y="61" width="15" height="4"/><rect x="11" y="45" width="4" height="10" fill="#fcd34d"/></svg>',
+  fish: f => '<svg viewBox="0 0 100 100" style="transform:scaleX(' + f + ')"><circle cx="55" cy="50" r="25" fill="#00b4ff" stroke="#000" stroke-width="4"/><polygon points="30,50 10,35 10,65" fill="#00b4ff" stroke="#000" stroke-width="4"/><circle cx="70" cy="45" r="4"/></svg>',
+  dog: f => '<svg viewBox="0 0 100 100" style="transform:scaleX(' + f + ')"><rect x="25" y="35" width="60" height="35" rx="12" fill="#8b5a2b" stroke="#000" stroke-width="4"/><rect x="15" y="35" width="15" height="25" rx="7" fill="#5c3a21" stroke="#000" stroke-width="3"/><circle cx="35" cy="50" r="4"/><circle cx="25" cy="65" r="3"/></svg>'
+};
+/* 16 注意力：L1 4 題 4 選項；L2 6 題 6 選項；L3 8 題 9 選項（要分辨左右方向） */
+GAMES.attention = c => {
+  const MAX = c.v(4, 6, 8), NO = c.v(4, 6, 9), cols = c.v(2, 3, 3), keys = Object.keys(ANIMALS);
+  let round = 0, locked = false, lastT = "";
+  function show() {
+    locked = false;
+    let tt = pick(keys);
+    if (tt === lastT) tt = pick(keys.filter(k => k !== lastT));
+    lastT = tt;
+    const tf = Math.random() < 0.5 ? 1 : -1;
+    const opts = [{ t: tt, f: tf, ok: true }], seen = new Set([tt + tf]);
+    while (opts.length < NO) {
+      const t = c.lv === 1 ? pick(keys.filter(k => k !== tt)) : pick(keys), f = c.lv === 1 ? tf : (Math.random() < 0.5 ? 1 : -1);
+      if (!seen.has(t + f)) { seen.add(t + f); opts.push({ t, f, ok: false }); }
+    }
+    c.html('<div class="status">🎯 找對才按：找出與上方完全一樣的動物。</div>' +
+      rules("動物找對才按", ["仔細觀察上方目標動物的形狀和面向。", "在下方 " + NO + " 個選項中，只有 1 個完全一樣。", "答對 " + MAX + " 題完成遊戲。"]) +
+      '<div class="target-box">' + ANIMALS[tt](tf) + '</div><div class="cgrid" style="--cols:' + cols + ';--mw:' + (cols * 180) + 'px" id="g"></div><div id="fb" class="status">第 ' + (round + 1) + ' / ' + MAX + ' 題</div>');
+    shuffle(opts).forEach(o => {
+      const b = btn("", "cell light animal");
+      b.innerHTML = ANIMALS[o.t](o.f);
+      b.addEventListener("click", () => {
+        if (locked) return;
+        if (o.ok) {
+          locked = true; b.classList.add("correct"); round++;
+          if (round >= MAX) c.finish("完成全部 " + MAX + " 題注意力辨識"); else c.later(show, 450);
+        } else { flash(b); c.fb("fb", "再看清楚方向和形狀。"); }
+      });
+      c.q("#g").appendChild(b);
+    });
+  }
+  show();
+};
+
+/* 17 持續注意力：L1 2 輪 12 個；L2 3 輪 16 個；L3 4 輪 20 個、數量更大 */
+GAMES.sustain = c => {
+  const ROUNDS = c.v(2, 3, 4), SIZE = c.v(12, 16, 20), cols = c.v(4, 4, 5);
+  const lo = c.v(2, 3, 4), hi = c.v(5, 6, 9);
+  const pool = shuffle(["🔴", "🔵", "🟢", "🟡", "🟣", "🟠"]).slice(0, 4);
+  const order = shuffle(pool);
+  let round = 0, lives = 3, locked = false;
+  const hearts = () => lives > 0 ? "❤️".repeat(lives) : "💔";
+  function show() {
+    locked = false;
+    const tg = order[round % order.length], cnt = lo + rnd(hi - lo + 1);
+    const items = [];
+    for (let i = 0; i < cnt; i++) items.push(tg);
+    while (items.length < SIZE) { const o = pick(pool); if (o !== tg) items.push(o); }
+    c.html('<div class="status">請數一數有幾個 ' + tg + '。</div>' +
+      rules("長時間小任務", ["看清楚上方要數的顏色。", "數出畫面中有多少個，按下對應數字。", "共 " + ROUNDS + " 輪，答錯會失去生命。"]) +
+      '<div class="row narrow"><b id="lf">' + hearts() + '</b><b>第 ' + (round + 1) + ' / ' + ROUNDS + ' 輪</b></div>' +
+      '<div class="cgrid field" style="--cols:' + cols + ';--mw:' + (cols * 125) + 'px">' + shuffle(items).map(i => '<div class="cell-static">' + i + '</div>').join("") + '</div>' +
+      '<div id="fb" class="status">這輪要數：' + tg + '</div><div class="row center-row" id="ans"></div>');
+    for (let n = lo; n <= hi; n++) {
+      const b = btn(String(n), "btn");
+      b.addEventListener("click", () => {
+        if (locked) return;
+        if (n === cnt) {
+          locked = true; round++;
+          if (round >= ROUNDS) c.finish("完成 " + ROUNDS + " 輪持續注意力任務");
+          else { c.fb("fb", "✅ 正確！"); c.later(show, 700); }
+        } else {
+          lives--; c.fb("lf", hearts());
+          if (lives <= 0) { locked = true; c.fb("fb", "💔 生命用完，這輪重新開始。"); lives = 3; c.later(show, 1000); }
+          else { c.fb("fb", "再數一次。"); flash(b); }
+        }
+      });
+      c.q("#ans").appendChild(b);
     }
   }
+  show();
+};
+
+/* 18 抑制控制：L1 30 分、燈慢；L2 50 分；L3 70 分、燈快且紅燈較多 */
+GAMES.inhibit = c => {
+  const WIN = c.v(30, 50, 70), PG = c.v(0.6, 0.5, 0.4), BASE = c.v(1800, 1000, 700), VAR = c.v(600, 900, 600);
+  c.html('<div class="status">綠燈按，紅燈停。</div>' +
+    rules("紅綠燈", ["綠燈亮時按按鈕，加 10 分。", "紅燈亮時不要按；按了會扣 10 分。", "每次燈號只計算第一次按下。", "拿到 " + WIN + " 分過關。"]) +
+    '<div class="tl" id="lt">🛑</div><button type="button" class="btn block wide-btn" id="go">按！</button><div id="fb" class="status"></div><div class="status">得分：<span id="sc">0</span> / ' + WIN + '</div>');
+  const lt = c.q("#lt");
+  let green = false, pressed = false, score = 0, streak = 0;
+  function change() {
+    let g = Math.random() < PG;
+    if (streak >= 2 && g === green) g = !g;
+    streak = g === green ? streak + 1 : 1;
+    green = g; pressed = false;
+    lt.className = "tl " + (green ? "green" : "red");
+    lt.textContent = green ? "✅" : "🛑";
+  }
+  change();
+  (function schedule() { c.later(() => { change(); schedule(); }, BASE + rnd(VAR)); })();
+  c.q("#go").addEventListener("click", () => {
+    if (pressed || c.fin) return;
+    pressed = true;
+    if (green) { score += 10; c.fb("fb", "👍 +10"); }
+    else { score = Math.max(0, score - 10); c.fb("fb", "紅燈要停喔 -10"); }
+    c.fb("sc", score);
+    if (score >= WIN) c.finish("紅綠燈得分 " + score);
+  });
+};
+
+/* 19 / 25 記憶配對：配對數、版面和翻錯後的停留時間按難度調整 */
+function memoryGame(c, symbols, cols, title) {
+  const cards = shuffle(symbols.concat(symbols));
+  const pairs = symbols.length, DELAY = c.v(1200, 800, 500);
+  c.html('<div class="status">' + esc(title) + '</div>' + rules(title, ["點開卡片，記住圖案。", "每次翻開兩張，相同就配對成功。", "全部配對完成後遊戲結束。"]) +
+    '<div class="cgrid" style="--cols:' + cols + ';--mw:' + (cols * 120) + 'px" id="g"></div><div class="status">已配對：<span id="cnt">0</span> / ' + pairs + '</div>');
+  let open = [], matched = 0, lock = false;
+  cards.forEach(sym => {
+    const b = btn("", "cell memcard");
+    b.addEventListener("click", () => {
+      if (lock || open.includes(b) || b.classList.contains("matched")) return;
+      b.classList.add("reveal"); b.textContent = sym; b.dataset.s = sym; open.push(b);
+      if (open.length === 2) {
+        const [a, d] = open;
+        if (a.dataset.s === d.dataset.s) {
+          a.classList.add("matched"); d.classList.add("matched"); open = []; matched++; c.fb("cnt", matched);
+          if (matched >= pairs) c.finish("完成 " + pairs + " 對配對");
+        } else {
+          lock = true;
+          c.later(() => { [a, d].forEach(x => { x.classList.remove("reveal"); x.textContent = ""; }); open = []; lock = false; }, DELAY);
+        }
+      }
+    });
+    c.q("#g").appendChild(b);
+  });
+}
+GAMES.memory = c => memoryGame(c, sample(["🍎", "🚗", "⭐", "🐶", "🍌", "🚀", "🎈", "🐱", "🌳", "⚽"], c.v(3, 4, 6)), c.v(3, 4, 4), "記憶燈號：找出相同圖案");
+GAMES.dino = c => memoryGame(c, sample(["🦕", "🦖", "🥚", "🌋", "🌿", "🐊", "🦴", "🐢"], c.v(2, 3, 5)), c.v(2, 3, 5), "恐龍配對記憶");
+
+/* 20 認知彈性：L1 只看顏色（不轉換）3 次；L2 顏色／形狀轉換 4 次；L3 加入綠色、6 個選項、6 次 */
+GAMES.flex = c => {
+  const GOAL = c.v(3, 4, 6), switching = c.lv > 1;
+  let OPT = [
+    { i: "🔴", color: "red", shape: "circle" }, { i: "🔵", color: "blue", shape: "circle" },
+    { i: "🟥", color: "red", shape: "square" }, { i: "🟦", color: "blue", shape: "square" }
+  ];
+  let colors = ["red", "blue"];
+  if (c.lv === 3) { OPT = OPT.concat([{ i: "🟢", color: "green", shape: "circle" }, { i: "🟩", color: "green", shape: "square" }]); colors = ["red", "blue", "green"]; }
+  const NAMES = { red: "紅色", blue: "藍色", green: "綠色", circle: "圓形", square: "方形" };
+  let score = 0, mode = switching && Math.random() < 0.5 ? "shape" : "color", first = true;
+  function show() {
+    if (!first && switching) mode = mode === "color" ? "shape" : "color";
+    first = false;
+    const want = mode === "color" ? pick(colors) : pick(["circle", "square"]);
+    c.html('<div class="status">' + (switching ? "規則會轉換，睇清楚再選！" : "睇清楚顏色再選！") + '</div>' +
+      rules("規則變變變", ["上方會顯示今次要找的" + (switching ? "「顏色」或「形狀」。" : "顏色。"), switching ? "規則會一輪「顏色」、一輪「形狀」輪流轉換。" : "這個級別只看顏色，不會轉換規則。", "答對 " + GOAL + " 次完成。"]) +
+      '<div class="rule-card ' + mode + '">找出 <b>' + NAMES[want] + '</b>' + (mode === "color" ? "（看顏色）" : "（看形狀）") + '</div>' +
+      '<div class="cgrid" style="--cols:' + (OPT.length > 4 ? 3 : 2) + ';--mw:' + (OPT.length > 4 ? 480 : 400) + 'px" id="g"></div><div class="status">已答對：' + score + ' / ' + GOAL + '</div>');
+    let locked = false;
+    shuffle(OPT).forEach(o => {
+      const b = btn(o.i, "cell light");
+      b.addEventListener("click", () => {
+        if (locked) return;
+        if (o[mode] === want) {
+          locked = true; b.classList.add("correct"); score++;
+          if (score >= GOAL) c.finish("完成規則轉換 " + GOAL + " 次"); else c.later(show, 500);
+        } else flash(b);
+      });
+      c.q("#g").appendChild(b);
+    });
+  }
+  show();
+};
+
+/* 21-23 描線／書寫：道路闊度、覆蓋要求和容許距離按難度調整 */
+function tracer(c, o) {
+  c.html('<div class="trace"><div class="status"><b>' + esc(o.status) + '</b></div>' + rules(o.title, o.rules) +
+    '<canvas class="tracecanvas" id="tc" width="600" height="260"></canvas><div id="fb" class="status">沿著淺色提示描一描。</div>' +
+    '<div class="row center-row"><button class="btn secondary" type="button" id="clr">重新開始</button><button class="btn" type="button" id="ok">完成</button></div></div>');
+  const cv = c.q("#tc"), x = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const NEED = c.v(50, 60, 70), R = c.v(38, 30, 24);
+  let pts = [], drawing = false, last = null;
+  const samples = o.samples(W, H);
+  const base = () => { x.clearRect(0, 0, W, H); o.guide(x, W, H); pts = []; };
+  base();
+  const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  cv.addEventListener("pointerdown", e => { drawing = true; last = pt(e); pts.push(last); try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } });
+  cv.addEventListener("pointermove", e => {
+    if (!drawing) return;
+    const p = pt(e);
+    x.strokeStyle = o.color; x.lineWidth = 10; x.lineCap = "round";
+    x.beginPath(); x.moveTo(last.x, last.y); x.lineTo(p.x, p.y); x.stroke();
+    last = p; pts.push(p);
+  });
+  const up = () => { drawing = false; };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  c.q("#clr").addEventListener("click", base);
+  c.q("#ok").addEventListener("click", () => {
+    const R2 = R * R;
+    let cov = 0;
+    samples.forEach(s => { for (let i = 0; i < pts.length; i++) { const dx = pts[i].x - s.x, dy = pts[i].y - s.y; if (dx * dx + dy * dy < R2) { cov++; break; } } });
+    const pct = samples.length ? Math.round(cov / samples.length * 100) : 100;
+    if (pct >= NEED) { c.fb("fb", "🎉 描得很好！"); c.finish(o.detail + "（覆蓋 " + pct + "%）"); }
+    else c.fb("fb", "再沿著提示多描一點（目前 " + pct + "%，需要 " + NEED + "%）。");
+  });
+}
+function glyphSamples(ch, font, W, H) {
+  const oc = document.createElement("canvas"); oc.width = W; oc.height = H;
+  const g = oc.getContext("2d");
+  g.font = font; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000";
+  g.fillText(ch, W / 2, H / 2 + 10);
+  const d = g.getImageData(0, 0, W, H).data, out = [];
+  for (let y = 0; y < H; y += 6) for (let x = 0; x < W; x += 6) if (d[(y * W + x) * 4 + 3] > 128) out.push({ x, y });
+  const step = Math.max(1, Math.ceil(out.length / 300));
+  return out.filter((_, i) => i % step === 0);
+}
+GAMES.trace = c => {
+  const amp = c.v(25, 65, 85), freq = c.v(1, 1.5, 2.5), roadW = c.v(60, 44, 30), ph = Math.random() * Math.PI * 2;
+  const flip = Math.random() < 0.5, car = pick(["🏎️", "🚗", "🚕", "🚙"]);
+  const bez = t0 => {
+    const t = flip ? 1 - t0 : t0;
+    return { x: 40 + 520 * t, y: 130 + amp * Math.sin(ph + freq * Math.PI * 2 * t) * (c.lv === 1 ? 0.6 : 1) };
+  };
+  tracer(c, {
+    title: "開車走馬路", status: car + " 沿著道路畫到終點 🏁", color: "#ff7a00", detail: "完成沿路描線",
+    rules: ["用手指或滑鼠沿著灰色道路，由 " + car + " 畫到 🏁。", "盡量留在道路中間。", "完成後按「完成」。"],
+    guide: (x) => {
+      x.lineCap = "round"; x.lineJoin = "round"; x.strokeStyle = "#e2e8f0"; x.lineWidth = roadW;
+      x.beginPath(); for (let i = 0; i <= 80; i++) { const p = bez(i / 80); if (i) x.lineTo(p.x, p.y); else x.moveTo(p.x, p.y); } x.stroke();
+      x.font = "30px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+      const a = bez(0), z = bez(1);
+      x.fillText(car, a.x + (flip ? 14 : -14), a.y); x.fillText("🏁", z.x + (flip ? -14 : 14), z.y);
+    },
+    samples: () => Array.from({ length: 50 }, (_, i) => bez(i / 49))
+  });
+};
+GAMES.chinese = c => {
+  const pools = [
+    ["一", "二", "三", "十", "口", "人", "大", "小", "上", "工"],
+    ["中", "山", "日", "木", "水", "火", "手", "月", "田", "雨"],
+    ["學", "愛", "馬", "龍", "鳥", "魚", "樂", "雲", "蘋", "窗"]
+  ];
+  const ch = pick(pools[c.lv - 1]);
+  tracer(c, {
+    title: "中文字體小屋", status: "請描寫「" + ch + "」字", color: "#3b82f6", detail: "完成描寫「" + ch + "」字",
+    rules: ["看清楚淺色的字。", "跟著字的筆劃慢慢描。", "完成後按「完成」。"],
+    guide: (x, W, H) => { x.font = "bold 200px sans-serif"; x.fillStyle = "#e2e8f0"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(ch, W / 2, H / 2 + 10); },
+    samples: (W, H) => glyphSamples(ch, "bold 200px sans-serif", W, H)
+  });
+};
+GAMES.english = c => {
+  const pools = [
+    "ILTOCVHEFU".split(""),
+    "ABDGJKMNPQRSWXYZ".split(""),
+    ["cat", "dog", "sun", "bag", "hat", "pen", "cup", "bed"]
+  ];
+  const ch = pick(pools[c.lv - 1]);
+  const font = c.lv === 3 ? "bold 130px sans-serif" : "bold 200px sans-serif";
+  tracer(c, {
+    title: "English Letter Road", status: c.lv === 3 ? "Write the word: " + ch : "Write the letter " + ch, color: "#10b981", detail: "完成描寫 " + ch,
+    rules: ["Follow the outline to write " + (c.lv === 3 ? "the word." : "the letter."), "Click complete when finished."],
+    guide: (x, W, H) => { x.font = font; x.fillStyle = "#e2e8f0"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(ch, W / 2, H / 2 + 10); },
+    samples: (W, H) => glyphSamples(ch, font, W, H)
+  });
+};
+
+/* 24 海底找寶物：L1 10 格找 2 個；L2 15 格找 3-4 個；L3 20 格找 5-6 個且有相似魚類干擾 */
+GAMES.ocean = c => {
+  const sea = ["🐠", "🐟", "🐙", "🦀", "🐢", "🐬", "🦑", "🐡", "🦈", "🐚"];
+  const fish = ["🐠", "🐟", "🐡"];
+  const SIZE = c.v(10, 15, 20), total = c.v(2, 3 + rnd(2), 5 + rnd(2));
+  const T = c.lv === 3 ? pick(fish) : pick(sea);
+  const others = sea.filter(s => s !== T);
+  const similar = fish.filter(s => s !== T);
+  const items = [];
+  for (let i = 0; i < SIZE; i++) items.push(i < total ? T : (c.lv === 3 && Math.random() < 0.6 ? pick(similar) : pick(others)));
+  let found = 0;
+  c.html('<div class="status">找出所有 ' + T + '。</div>' +
+    rules("海底找寶物", ["看清楚要找的海洋生物 " + T + "。", "在海底找出全部 " + total + " 個。" + (c.lv === 3 ? "小心相似的魚。" : ""), "按錯可以再試。"]) +
+    '<div class="cgrid sea" style="--cols:5;--mw:620px" id="g"></div><div class="status">已找到：<span id="cnt">0</span> / ' + total + '</div>');
+  shuffle(items).forEach(icon => {
+    const b = btn(icon, "cell clear");
+    b.addEventListener("click", () => {
+      if (b.dataset.done) return;
+      if (icon === T) {
+        b.dataset.done = "1"; b.classList.add("correct"); found++; c.fb("cnt", found);
+        if (found >= total) c.finish("找出全部 " + total + " 個 " + T);
+      } else flash(b);
+    });
+    c.q("#g").appendChild(b);
+  });
+};
+
+/* 家居活動：Level 決定建議次數 */
+GAMES.physical = (c, a) => {
+  const reps = c.v(3, 5, 8);
+  const steps = (a.steps && a.steps.length ? a.steps : ["跟著活動說明完成練習。"]).concat(["建議次數：" + reps + " 次（Level " + c.lv + "）。"]);
+  c.html('<div class="status">' + esc(a.desc) + '</div>' + rules(a.name, steps) +
+    '<div class="center"><div class="big-emoji huge">' + esc(a.icon) + '</div><button class="btn big" type="button" id="done">我們完成了 ✅</button></div>');
+  c.q("#done").addEventListener("click", () => c.finish("完成家居活動：" + a.name + "（" + reps + " 次）"));
+};
+
+/* ========== 介面 ========== */
+function picker() {
+  if (!isStaff()) return "";
+  const o = Object.keys(S.students).map(k => '<option value="' + esc(k) + '"' + (k === curCode() ? " selected" : "") + '>' + esc(S.students[k].name) + '（' + esc(k) + '）</option>').join("");
+  return '<div class="row picker"><label class="muted" for="stuSel">目前學童</label><select id="stuSel">' + o + '</select></div>';
+}
+function bindPicker() {
+  const s = $("stuSel");
+  if (s) s.addEventListener("change", () => { ss.set("ot_code", s.value); render(); });
+}
+function syncShell() {
+  const on = loggedIn();
+  $("mainTabs").style.display = on ? "flex" : "none";
+  const tt = document.querySelector('.tab[data-view="therapist"]');
+  if (tt) tt.style.display = isStaff() ? "inline-flex" : "none";
+  $("logoutBtn").style.display = on ? "inline-flex" : "none";
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
+}
+function setView(v) {
+  if (v === "therapist" && !isStaff()) { notify("🔒 此專區僅限治療師或管理員進入"); v = "child"; }
+  view = v;
   render();
+}
+function render() {
+  stopRun();
+  if (!loggedIn()) { view = "child"; gate(); syncShell(); return; }
+  if (view === "therapist" && !isStaff()) view = "child";
+  syncShell();
+  if (view === "child") childHome();
+  else if (view === "therapist") therapist();
+  else if (view === "records") records();
+  else if (view === "parent") parent();
+}
+
+function gate() {
+  content.innerHTML = '<div class="panel gate"><div class="gate-icon">🗝️</div><span class="badge">家長／學童登入</span><h2>輸入你的訓練碼</h2>' +
+    '<p class="muted">請向治療師取得專屬訓練碼；登入後可開始本週遊戲。</p>' +
+    '<input id="accessCode" class="code-input" autocomplete="off" placeholder="例如 OT-4826" aria-label="訓練碼">' +
+    '<button class="btn block" id="accessBtn" type="button">進入我的訓練 ▶</button><p id="accessHint" class="muted">此示範資料只存在這部裝置，不會連接真實病歷。</p>' +
+    '<hr><div class="left"><div class="muted"><b>🛠️ 治療師／管理員</b></div><div class="row nowrap"><input id="staffCode" class="flex1" type="password" placeholder="治療師碼或管理員密碼" aria-label="治療師碼或管理員密碼"><button class="btn secondary" type="button" id="staffBtn">登入</button></div></div></div>';
+  const childLogin = () => {
+    const v = $("accessCode").value.trim().toUpperCase();
+    const hit = Object.keys(S.students).find(k => k.toUpperCase() === v);
+    if (v && hit) { ss.set("ot_role", ""); ss.set("ot_code", hit); view = "child"; render(); }
+    else { const h = $("accessHint"); h.textContent = "訓練碼不正確，請向治療師或家長確認。"; h.classList.add("err"); }
+  };
+  const staffLogin = () => {
+    const v = $("staffCode").value.trim();
+    if (v && v === S.adminCode) { ss.set("ot_role", "admin"); view = "therapist"; render(); notify("🔓 已進入管理員模式"); }
+    else if (v && v.toUpperCase() === S.uberCode.toUpperCase()) { ss.set("ot_role", "therapist"); view = "therapist"; render(); notify("👁️ 已進入治療師模式"); }
+    else notify("❌ 密碼或治療師碼不正確");
+  };
+  $("accessBtn").addEventListener("click", childLogin);
+  $("accessCode").addEventListener("keydown", e => { if (e.key === "Enter") childLogin(); });
+  $("staffBtn").addEventListener("click", staffLogin);
+  $("staffCode").addEventListener("keydown", e => { if (e.key === "Enter") staffLogin(); });
+}
+
+function childHome() {
+  const st = curStudent();
+  if (!st) { content.innerHTML = '<div class="panel"><div class="note">未有學童資料，請先在治療師專區新增訓練碼。</div></div>'; return; }
+  const ids = st.week.filter(id => ACT(id));
+  const doneN = ids.filter(id => st.done[id]).length;
+  const pct = ids.length ? Math.round(doneN / ids.length * 100) : 0;
+  let h = picker() + '<div class="panel"><div class="row"><div><span class="badge">👦 ' + esc(st.name) + ' 的本週任務</span><h2 class="h-tight">本週指派訓練活動</h2>' +
+    '<div class="muted">已完成 ' + doneN + ' / ' + ids.length + ' 項（' + pct + '%）</div></div>' +
+    (isStaff() ? '<button class="btn secondary" type="button" id="tryAll">🎮 試玩全部 ' + ACTS.length + ' 個活動</button>' : '') + '</div>' +
+    '<div class="progress"><span style="width:' + pct + '%"></span></div>';
+  if (!ids.length) h += '<div class="note">目前治療師尚未指派本週活動，請先到治療師專區勾選活動並按「儲存方案設定」。</div>';
+  else {
+    h += '<div class="cards">';
+    ids.forEach((id, i) => {
+      const a = ACT(id), d = !!st.done[id];
+      h += '<div class="card accent' + (i % 3 + 1) + '"><div class="card-icon">' + esc(a.icon) + '</div><h3>' + esc(a.name) + '</h3><div class="muted">' + esc(a.goal) + '</div>' +
+        '<span class="pill">Level ' + parseLevel(st.levels[id]) + ' · 約5分鐘</span><button class="btn block ' + (d ? "secondary" : "") + '" type="button" data-play="' + id + '">' + (d ? "再玩一次" : "開始遊戲") + ' ▶</button></div>';
+    });
+    h += '</div><div class="note">🌟 完成全部 ' + ids.length + ' 個指派活動後，即可解鎖新的主題獎勵！</div>';
+  }
+  content.innerHTML = h + '</div>';
+  bindPicker();
+  content.querySelectorAll("[data-play]").forEach(b => b.addEventListener("click", () => launch(b.dataset.play)));
+  const t = $("tryAll");
+  if (t) t.addEventListener("click", showAll);
+}
+function showAll() {
+  let h = '<div class="panel"><div class="row"><h2>全部 ' + ACTS.length + ' 個活動（試玩不記錄）</h2><button class="btn secondary" type="button" id="bkH">返回</button></div><div class="cards">';
+  ACTS.forEach(a => {
+    h += '<div class="card"><div class="card-icon">' + esc(a.icon) + '</div><h3>' + esc(a.name) + '</h3><div class="muted">' + esc(a.goal) + '</div><div class="muted">' + esc(a.levels.join(" / ")) + '</div>' +
+      '<select class="field" data-lvsel="' + a.id + '" aria-label="難度"><option value="1">Level 1（入門）</option><option value="2">Level 2（標準）</option><option value="3">Level 3（挑戰）</option></select>' +
+      '<button class="btn block" type="button" data-allplay="' + a.id + '">試玩 ▶</button></div>';
+  });
+  content.innerHTML = h + '</div></div>';
+  $("bkH").addEventListener("click", render);
+  content.querySelectorAll("[data-allplay]").forEach(b => b.addEventListener("click", () => {
+    const sel = content.querySelector('[data-lvsel="' + b.dataset.allplay + '"]');
+    launch(b.dataset.allplay, sel ? sel.value : 1);
+  }));
+}
+
+function newCode() {
+  let c;
+  do { c = "OT-" + (1000 + rnd(9000)); } while (S.students[c]);
+  return c;
+}
+function adminHtml() {
+  return '<div class="note admin"><div class="row"><b>🛠️ 管理員工具</b></div>' +
+    (S.adminCode === "1234" ? '<p class="warn">⚠️ 管理員密碼仍是預設值 1234，請立即更改。</p>' : '') +
+    '<div class="two"><div><label class="muted" for="admPwd">新管理員密碼</label><input id="admPwd" type="password" class="field" placeholder="留空＝不更改"></div>' +
+    '<div><label class="muted" for="admUber">治療師碼</label><input id="admUber" class="field" value="' + esc(S.uberCode) + '"></div></div>' +
+    '<div class="row left-row"><button class="btn" type="button" id="admSave">儲存</button><button class="btn secondary" type="button" id="admExport">匯出備份</button>' +
+    '<label class="btn secondary file-btn">匯入備份<input type="file" id="admImport" accept="application/json" hidden></label>' +
+    '<button class="btn secondary" type="button" id="admClear">清空所有紀錄</button></div></div>';
+}
+function bindAdmin() {
+  if (!isAdmin()) return;
+  $("admSave").addEventListener("click", () => {
+    const p = $("admPwd").value.trim(), u = $("admUber").value.trim();
+    if (p) { if (p.length < 4) { notify("密碼至少 4 個字元"); return; } S.adminCode = p; }
+    if (u) S.uberCode = u;
+    save(); notify("✅ 已儲存"); render();
+  });
+  $("admExport").addEventListener("click", () => download("ot_play_backup_" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(S, null, 2), "application/json"));
+  $("admImport").addEventListener("change", e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const o = JSON.parse(r.result);
+        if (!validState(o)) throw new Error("bad");
+        if (!confirm("匯入會覆蓋目前所有資料，確定？")) return;
+        Object.keys(S).forEach(k => delete S[k]);
+        Object.assign(S, defState(), o);
+        save(); ss.set("ot_code", ""); notify("✅ 已匯入"); render();
+      } catch (er) { notify("❌ 備份檔格式不正確"); }
+    };
+    r.readAsText(f);
+  });
+  $("admClear").addEventListener("click", () => {
+    if (!confirm("確定清空所有訓練紀錄及家長留言？此動作無法還原。")) return;
+    S.records = []; S.notes = [];
+    Object.keys(S.students).forEach(k => { S.students[k].done = {}; });
+    save(); notify("✅ 已清空"); render();
+  });
+}
+function download(name, text, type) {
+  const blob = new Blob([text], { type: type + ";charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+function therapist() {
+  const code = curCode(), st = curStudent();
+  const LV_LABEL = ["Level 1（入門）", "Level 2（標準）", "Level 3（挑戰）"];
+  let h = '<div class="panel">' + (isAdmin() ? adminHtml() : '') + '<h2>治療師專區</h2>' + picker();
+  h += '<div class="note"><div class="two"><div><label class="muted" for="stName">學童姓名</label><input id="stName" class="field" value="' + esc(st.name) + '"></div>' +
+    '<div><label class="muted" for="stLevel">年級</label><select id="stLevel" class="field">' + A3.map(l => '<option' + (st.level === l ? " selected" : "") + '>' + l + '</option>').join("") + '</select></div></div>' +
+    '<div class="muted">訓練碼：<b>' + esc(code) + '</b></div>' +
+    '<div class="row left-row"><button class="btn secondary" type="button" id="newCode">➕ 新增學童／訓練碼</button><button class="btn secondary" type="button" id="resetDone">重設完成進度</button>' +
+    (Object.keys(S.students).length > 1 ? '<button class="btn secondary" type="button" id="delCode">刪除此訓練碼</button>' : '') + '</div></div>';
+  h += '<div class="two top"><div><h3>1. 訓練目標</h3><div class="scroll">' + GOALS.map((g, i) =>
+    '<label class="goal"><input type="checkbox" class="goal-check" data-gid="' + i + '"' + (st.goals.includes(i) ? " checked" : "") + '><b>' + esc(g[0]) + ' ' + esc(g[1]) + '</b><small>' + esc(g[2]) + '</small></label>').join("") + '</div></div>';
+  h += '<div><h3>2. 本週指派活動及難度</h3><div class="scroll">' + ACTS.map(a =>
+    '<div class="activity"><label><input type="checkbox" class="act-check" data-aid="' + a.id + '"' + (st.week.includes(a.id) ? " checked" : "") + '> ' + esc(a.icon) + ' <b>' + esc(a.name) + '</b></label>' +
+    '<div class="muted">' + esc(a.goal) + ' · ' + esc(a.levels.join("/")) + '</div>' +
+    '<select class="act-level" data-aid="' + a.id + '">' + LV_LABEL.map((l, i) => '<option value="Level ' + (i + 1) + '"' + (parseLevel(st.levels[a.id]) === i + 1 ? " selected" : "") + '>' + l + '</option>').join("") + '</select></div>').join("") + '</div></div></div>';
+  h += '<div class="right"><button class="btn" type="button" id="savePlan">儲存方案設定</button></div></div>';
+  content.innerHTML = h;
+  bindPicker(); bindAdmin();
+  $("savePlan").addEventListener("click", () => {
+    st.name = $("stName").value.trim() || "未命名學童";
+    st.level = $("stLevel").value;
+    st.goals = Array.from(content.querySelectorAll(".goal-check:checked")).map(x => parseInt(x.dataset.gid, 10));
+    st.week = Array.from(content.querySelectorAll(".act-check:checked")).map(x => x.dataset.aid);
+    content.querySelectorAll(".act-level").forEach(s => { st.levels[s.dataset.aid] = s.value; });
+    save(); notify("✅ 已儲存方案"); render();
+  });
+  $("newCode").addEventListener("click", () => {
+    const name = prompt("新學童姓名：");
+    if (name === null) return;
+    const c = newCode();
+    S.students[c] = newStudent(name.trim() || "未命名學童", "K1");
+    ss.set("ot_code", c); save(); notify("✅ 已建立訓練碼 " + c); render();
+  });
+  $("resetDone").addEventListener("click", () => { if (confirm("重設「" + st.name + "」的完成進度？")) { st.done = {}; save(); notify("✅ 已重設"); render(); } });
+  const d = $("delCode");
+  if (d) d.addEventListener("click", () => {
+    if (!confirm("刪除「" + st.name + "（" + code + "）」？其訓練紀錄會保留。")) return;
+    delete S.students[code]; ss.set("ot_code", ""); save(); notify("已刪除"); render();
+  });
+}
+
+function parent() {
+  const code = curCode(), st = curStudent();
+  const notes = S.notes.filter(n => n.code === code);
+  const recent = S.records.filter(r => r.code === code).slice(0, 5);
+  let h = picker() + '<div class="panel"><h2>家長專區</h2><div class="note"><b>' + esc(st.name) + '</b>（' + esc(code) + '）· ' + esc(st.level) + '</div>';
+  h += '<h3>最近訓練</h3>' + (recent.length ? '<ul>' + recent.map(r => '<li>' + esc(r.date) + ' — ' + esc(r.activity) + '（' + esc(r.detail) + '）</li>').join("") + '</ul>' : '<p class="muted">暫時未有訓練紀錄。</p>');
+  h += '<h3>留言</h3><select id="nRole" class="field short"><option>家長</option><option>治療師</option></select>' +
+    '<textarea id="nText" class="field" rows="3" placeholder="寫下觀察或問題…"></textarea><button class="btn" type="button" id="nSave">送出留言</button>';
+  h += notes.map(n => '<div class="note"><div class="row"><span class="pill">' + esc(n.senderRole) + '</span><span class="muted">' + esc(n.date) + '</span></div><div class="pre">' + esc(n.text) + '</div></div>').join("");
+  content.innerHTML = h + '</div>';
+  bindPicker();
+  $("nSave").addEventListener("click", () => {
+    const t = $("nText").value.trim();
+    if (!t) { notify("請先輸入內容"); return; }
+    S.notes.unshift({ date: new Date().toLocaleString("zh-HK", { hour12: false }), code, studentName: st.name, senderRole: $("nRole").value, text: t });
+    save(); notify("✅ 已送出"); render();
+  });
+}
+
+function records() {
+  const staff = isStaff();
+  const code = curCode();
+  let list = S.records;
+  if (!staff) list = list.filter(r => r.code === code);
+  else if (recFilter !== "*") list = list.filter(r => r.code === recFilter);
+  let h = '<div class="panel"><div class="row"><h2>訓練紀錄</h2>';
+  if (staff) {
+    h += '<div class="row nowrap"><select id="recSel" class="field short"><option value="*">全部學童</option>' + Object.keys(S.students).map(k => '<option value="' + esc(k) + '"' + (recFilter === k ? " selected" : "") + '>' + esc(S.students[k].name) + '（' + esc(k) + '）</option>').join("") +
+      '</select><button class="btn secondary" type="button" id="csv">匯出 CSV</button></div>';
+  } else h += '<span class="pill">' + esc(S.students[code].name) + ' · ' + esc(code) + '</span>';
+  h += '</div>';
+  if (!list.length) h += '<p class="muted">暫時未有訓練紀錄。</p>';
+  else {
+    h += '<div class="scroll-x"><table class="table"><thead><tr><th>時間</th>' + (staff ? '<th>學童</th>' : '') + '<th>活動</th><th>目標</th><th>內容</th></tr></thead><tbody>' +
+      list.slice(0, 300).map(r => '<tr><td>' + esc(r.date) + '</td>' + (staff ? '<td>' + esc(r.name || r.studentName) + '<br><small>' + esc(r.code) + '</small></td>' : '') + '<td>' + esc(r.activity) + '</td><td>' + esc(r.goal) + '</td><td>' + esc(r.detail) + '</td></tr>').join("") +
+      '</tbody></table></div>' + (list.length > 300 ? '<p class="muted">只顯示最近 300 筆，完整資料請匯出。</p>' : '');
+  }
+  content.innerHTML = h + '</div>';
+  const s = $("recSel");
+  if (s) s.addEventListener("change", () => { recFilter = s.value; records(); });
+  const csv = $("csv");
+  if (csv) csv.addEventListener("click", () => {
+    const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const rows = [["時間", "訓練碼", "學童", "活動", "目標", "內容"]].concat(list.map(r => [r.date, r.code, r.name || r.studentName, r.activity, r.goal, r.detail]));
+    download("ot_play_records.csv", "\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n"), "text/csv");
+  });
+}
+
+/* ========== 啟動 ========== */
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => setView(t.dataset.view)));
+$("logoutBtn").addEventListener("click", () => {
+  stopRun(); ss.set("ot_role", ""); ss.set("ot_code", "");
+  view = "child"; render(); notify("👋 已登出");
+});
+render();
 })();
